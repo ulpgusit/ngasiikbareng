@@ -2,11 +2,11 @@
 .hero{overflow-x:clip}
 .hero-in.has-crew{grid-template-columns:minmax(0,1fr) minmax(0,600px);gap:20px}
 .crew{--h:560px;position:relative;align-self:end;height:410px;clip-path:inset(-20px -60px 0 -60px)}
-.crew-p{position:absolute;top:0;left:var(--x);width:calc(var(--h)*.674);height:var(--h);transform:translateX(-50%);pointer-events:none}
+.crew-p{position:absolute;top:0;left:var(--x);width:calc(var(--h)*.7865);height:var(--h);transform:translateX(-50%);pointer-events:none}
 .crew-p img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
 .crew-p::after{content:"";position:absolute;inset:0 30% 0;pointer-events:auto;cursor:pointer}
 .crew-p .flip{scale:-1 1}
-.crew-p:nth-child(1){--x:14%;top:22px}.crew-p:nth-child(2){--x:38%;z-index:2}.crew-p:nth-child(3){--x:62%;z-index:1;top:8px}.crew-p:nth-child(4){--x:85%;top:26px}
+.crew-p:nth-child(1){--x:14%;top:10px}.crew-p:nth-child(2){--x:38%;z-index:2}.crew-p:nth-child(3){--x:62%;z-index:1;top:4px}.crew-p:nth-child(4){--x:85%;top:12px}
 .crew[data-mode=solo]{--h:600px}.crew[data-mode=solo] .crew-p{--x:58%;top:4px}
 .crew-p .in{animation:crew-in .3s ease-out both}
 .crew-p .out{animation:crew-out .2s .2s ease-in both}

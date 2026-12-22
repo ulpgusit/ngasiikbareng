@@ -1,18 +1,20 @@
-/* Ilustrasi tim di halaman depan: 2 petugas yantek, 1 pegawai PLN, 1 petugas K3.
+/* Ilustrasi tim di halaman depan: 2 petugas yantek (a dan b), 1 pegawai PLN, 1 petugas K3.
+   Tiap petugas punya wajah, warna kulit, dan postur sendiri yang tetap sama di semua pose.
    data-mode pada elemen .crew: "tim" (pose berganti satu per satu), "solo" (satu petugas bergantian), "diam" (pose acak tiap halaman dibuka). */
 (() => {
   const el = document.querySelector('.crew');
   if (!el) return;
   const JEDA = 3500; // milidetik antar pergantian
   // Pose per posisi dipilih agar tangan tidak menutupi wajah rekan di sebelahnya. "<" = gambar dicerminkan.
+  // "siaga" berwajah bulat, jadi hanya untuk pegawai PLN.
   const TIM = [
-    { role: 'yantek', poses: ['ramah', 'siap', 'ceria', 'siaga', 'tegas'] },
+    { role: 'yantek-a', poses: ['ramah', 'siap', 'ceria', 'tegas'] },
     { role: 'pln', poses: ['siaga', 'bangga', 'ceria', 'tegas'] },
-    { role: 'k3', poses: ['tegas', 'ceria', 'siaga', 'bangga'] },
-    { role: 'yantek', poses: ['ramah2', 'ramah<', 'bangga', 'siaga', 'ceria'] }
+    { role: 'k3', poses: ['tegas', 'ceria', 'bangga'] },
+    { role: 'yantek-b', poses: ['ramah2', 'ramah<', 'bangga', 'ceria'] }
   ];
-  const SOLO = ['yantek', 'pln', 'yantek', 'k3'];
-  const SEMUA = ['ramah', 'siap', 'bangga', 'ceria', 'ramah2', 'siaga', 'tegas'];
+  const SOLO = ['yantek-a', 'pln', 'yantek-b', 'k3'];
+  const SEMUA = ['ramah', 'siap', 'bangga', 'ceria', 'ramah2', 'tegas'];
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const sempit = matchMedia('(max-width: 1300px)'); // tangan terentang tidak muat di tepi layar sempit
   const poses = i => TIM[i].poses.filter(p => p !== 'ramah2' || !sempit.matches);
@@ -22,8 +24,8 @@
 
   async function show(slot, role, pose) {
     const mine = gen, img = new Image();
-    img.alt = ''; img.width = 480; img.height = 712; img.draggable = false;
-    img.src = `assets/tim/${role}-${base(pose)}.webp`;
+    img.alt = ''; img.width = 560; img.height = 712; img.draggable = false;
+    img.src = `assets/tim/${role}-${base(pose)}.webp?v=6`;
     if (pose.endsWith('<')) img.className = 'flip';
     slot.pose = pose; slot.role = role;
     try { await img.decode(); } catch { return; } // gambar gagal dimuat: pose lama tetap tampil
