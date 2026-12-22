@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <link rel="stylesheet" href="admin.css?v=1" />
+  <link rel="stylesheet" href="admin.css?v=2" />
 </head>
 <body>
   <section class="gate" id="gate">
@@ -57,7 +57,7 @@
       </section>
 
       <section data-panel="teams" hidden>
-        <div class="head"><div><h2>Tim</h2><p>Untuk mengisi banyak nama sekaligus, salin kolom nama, peran, dan nomor HP dari Excel lalu tempel di kolom nama.</p></div><div class="row"><button class="btn" type="button" data-addunit="ulp">Tambah ULP</button><button class="btn" type="button" data-addunit="bantuan">Tambah tim pembantu</button></div></div>
+        <div class="head"><div><h2>Tim</h2><p>Untuk mengisi banyak nama sekaligus, salin kolom nama, peran, dan nomor HP dari Excel lalu tempel di kolom nama.</p></div><div class="row"><button class="btn dark" type="button" id="addMixed">Tambah regu campuran</button><button class="btn" type="button" data-addunit="ulp">Tambah ULP</button><button class="btn" type="button" data-addunit="bantuan">Tambah tim pembantu</button></div></div>
         <div id="unitList"></div>
       </section>
 
@@ -82,6 +82,7 @@
           <li><b>JENIS</b> titik: Titik koordinat, Section, atau Penyulang.</li>
           <li><b>TUGAS</b>: pisahkan beberapa tugas dengan titik koma.</li>
           <li>Koordinator: tulis <b>Koordinator</b> di kolom PERAN dan kosongkan REGU.</li>
+          <li>Regu campuran: tulis <b>Campuran</b> di kolom JENIS, dan unit asal petugas di kolom ULP / TIM. Pada sheet Titik, kolom ULP juga diisi <b>Campuran</b>.</li>
           <li>Tim dari luar ULP: tulis <b>Bantuan</b> di kolom JENIS. Kolom MEMBANTU diisi nama ULP atau <b>Semua</b>.</li></ul></div>
       </section>
 
@@ -102,9 +103,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="config.js?v=1"></script>
-  <script src="data.js?v=1"></script>
+  <script src="data.js?v=7"></script>
   <script src="xlsx.js?v=1"></script>
-  <script src="core.js?v=1"></script>
-  <script src="admin.js?v=1"></script>
+  <script src="core.js?v=2"></script>
+  <script src="admin.js?v=2"></script>
 </body>
 </html>

@@ -11,10 +11,13 @@
   let data = A.normalize(window.ASIIK_DATA);
   if (preview) { const d = store.get('asiikDraft'); if (d) data = A.normalize(d.data || d); $('previewBanner').hidden = false; }
   else if (db) { const c = store.get('asiikCacheData'); if (c && c.updated > data.updated) data = A.normalize(c); }
-  let units, teams, people, status = {};
-  function index() { units = new Map(data.units.map(u => [u.id, u])); teams = new Map(data.teams.map(t => [t.id, t])); people = A.buildPeople(data); }
+  let units, teams, people, status = {}, mixed = false, noun = 'titik', hasMap = true;
+  const baseUpdated = data.updated;
+  function index() {
+    mixed = A.isMixed(data); noun = data.points.length && data.points.every(p => p.type === 'section') ? 'section' : 'titik'; hasMap = !data.points.length || data.points.some(p => p.coords.length);
+    units = new Map(data.units.map(u => [u.id, u])); teams = new Map(data.teams.map(t => [t.id, t])); people = A.buildPeople(data); }
   index();
-  const unitOf = p => units.get(p.unitId) || { name: '', code: '', color: '#495057', coordinator: {} };
+  const unitOf = p => units.get(p.unitId) || { name: '', code: '', color: A.feederColor(data, p.feeder), coordinator: {} };
   const stOf = p => (status[p.id] && STATUS[status[p.id].s]) ? status[p.id] : { s: 'belum' };
   const nowMs = () => Date.now() + offset;
   let offset = 0; // ?waktu=2026-12-23T10:00 untuk mengecek tampilan pada jam tertentu
@@ -28,7 +31,11 @@
   const badge = s => `<span class="st ${s}">${STATUS[s].label}</span>`;
   const place = p => [p.feeder, p.section].filter(Boolean).join(', ');
   const teamName = t => t ? `${t.name} ${(units.get(t.unitId) || {}).name || ''}`.trim() : '';
-  const teamLabel = p => p.teamId ? teamName(teams.get(p.teamId)) : `Semua regu ${unitOf(p).name}`;
+  const teamLabel = p => p.teamId ? teamName(teams.get(p.teamId)) : `Semua regu ${unitOf(p).name}`.trim();
+  const teamIdx = p => data.teams.findIndex(t => t.id === p.teamId);
+  const crewNames = p => { const t = teams.get(p.teamId); return mixed && t ? t.members.map(m => m.name).join(', ') : ''; };
+  const origin = m => (units.get(m.unitId) || {}).name || '';
+  const cap = s => s[0].toUpperCase() + s.slice(1);
   const waLink = (phone, name, text) => { const u = A.waUrl(phone, text); return u ? `<a class="wa" href="${esc(u)}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(name)}">${icon('wa')}</a>` : ''; };
   const hello = () => `Halo, saya menghubungi terkait ${data.event.title}.`;
   const routeBtn = (p, cls = 'btn') => p.coords.length ? `<a class="${cls}" href="${A.mapsUrl(p.coords[0])}" target="_blank" rel="noopener">${icon('route')}Rute</a>` : '';
@@ -39,12 +46,19 @@
     document.title = `${e.title} ${e.organizer}`;
     $('heroTitle').textContent = e.title; $('brandOrg').textContent = e.organizer;
     $('heroDate').textContent = A.fmtDate(e.date); $('heroTime').textContent = `${A.hm(e.start)} sampai ${A.hm(e.end)} WIB`;
-    const ulps = data.units.filter(u => u.kind === 'ulp').map(u => u.name);
+    const ulps = data.units.filter(u => mixed ? data.teams.some(t => t.members.some(m => m.unitId === u.id)) : u.kind === 'ulp').map(u => u.name);
     const facts = [['Penyelenggara', e.organizer], ['Tuan rumah dan area kerja', e.host], ...data.leaders.filter(l => l.name).map(l => [l.role, l.name, l.phone])];
     $('heroFacts').innerHTML = facts.map(([k, v, ph]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b>${ph ? waLink(ph, v, hello()) : ''}</div>`).join('');
     $('footText').textContent = `${e.title}, ${e.organizer}. ${A.fmtDate(e.date)}.`;
-    $('teamSub').textContent = `Pelaksana: ${ulps.join(', ')}.`;
+    $('teamSub').textContent = mixed ? `${data.teams.length} regu campuran dari ${ulps.join(', ')}.` : `Pelaksana: ${ulps.join(', ')}.`;
     $('sampleBanner').hidden = !A.isSample(data);
+    const left = [data.agenda.some(x => x.ex) && 'susunan acara', data.prep.some(x => x.ex) && 'daftar bawaan'].filter(Boolean);
+    if (left.length && !A.isSample({ ...data, agenda: [], prep: [] })) $('sampleBanner').innerHTML = `<b>Belum final.</b> ${cap(left.join(' dan '))} masih bisa berubah.`;
+    $('workTitle').textContent = hasMap ? `Peta dan ${noun} inspeksi` : `${cap(noun)} inspeksi`;
+    document.querySelector('.main-nav [data-nav=titik]').textContent = hasMap ? `Peta dan ${noun}` : cap(noun);
+    document.querySelector('.bottom-nav [data-nav=titik] span').textContent = cap(noun);
+    document.querySelector('.board').classList.toggle('no-map', !hasMap); $('nearBtn').hidden = !hasMap;
+    $('unitChips').setAttribute('aria-label', 'Saring asal petugas');
     renderState();
   }
   function renderState() {
@@ -57,7 +71,7 @@
 
   /* ---------- Cari nama ---------- */
   const who = $('who'), whoList = $('whoList');
-  const personSub = p => p.team ? `${p.role}, ${teamName(p.team)}` : p.role;
+  const personSub = p => p.team ? [p.role, teamName(p.team), !p.team.unitId && p.unit && p.unit.name].filter(Boolean).join(', ') : p.role;
   function renderWho() {
     const q = norm(who.value);
     if (!q) { whoList.hidden = true; who.setAttribute('aria-expanded', 'false'); return; }
@@ -87,7 +101,7 @@
     const m = me(), box = $('mine');
     if (!m) { box.innerHTML = `<div class="mine-empty"><span>${icon('user')}</span><div><h2>Tugas saya</h2><p>Cari nama Anda di atas. Titik, tugas, dan kontak koordinator akan muncul di sini dan tersimpan di HP ini.</p></div><button class="btn dark" type="button" data-act="find">Cari nama saya</button></div>`; return; }
     const pts = sortPts(m.points), done = pts.filter(p => stOf(p).s === 'selesai').length;
-    const co = m.unit && m.unit.coordinator.name && m.unit.coordinator.name !== m.name ? m.unit.coordinator : data.leaders.find(l => /koordinir|koordinator/i.test(l.role)) || null;
+    const co = !(m.team && !m.team.unitId) && m.unit && m.unit.coordinator.name && m.unit.coordinator.name !== m.name ? m.unit.coordinator : data.leaders.find(l => /koordinir|koordinator/i.test(l.role)) || null;
     const mates = m.team ? m.team.members.filter(x => norm(x.name) !== norm(m.name)) : [];
     box.innerHTML = `
       <div class="mine-head" style="--c:${m.unit ? m.unit.color : '#102e37'}">
@@ -95,9 +109,10 @@
         <div class="mine-tools"><button class="btn" type="button" data-act="recap">${icon('wa')}Kirim rekap</button><button class="link" type="button" data-act="forget">Ganti nama</button></div>
       </div>
       <dl class="mine-facts">
-        <div><dt>Titik selesai</dt><dd>${done} dari ${pts.length}</dd></div>
+        <div><dt>${cap(noun)} selesai</dt><dd>${done} dari ${pts.length}</dd></div>
+        ${m.team && m.team.vehicle ? `<div><dt>Kendaraan</dt><dd>${esc(m.team.vehicle)}</dd></div>` : ''}
         ${co && co.name && co.name !== m.name ? `<div><dt>Lapor ke</dt><dd>${esc(co.name)} ${waLink(co.phone, co.name, hello())}</dd></div>` : ''}
-        ${mates.length ? `<div><dt>Rekan regu</dt><dd>${mates.map(x => esc(x.name)).join(', ')}</dd></div>` : ''}
+        ${mates.length ? `<div><dt>Rekan regu</dt><dd>${mates.map(x => esc(x.name) + (origin(x) ? ` (${esc(origin(x))})` : '')).join(', ')}</dd></div>` : ''}
       </dl>
       <div class="my-points">${pts.map(p => {
         const s = stOf(p);
@@ -110,13 +125,13 @@
   function recapText(m) {
     const pts = sortPts(m.points), c = k => pts.filter(p => stOf(p).s === k).length;
     const n = pts.reduce((s, p) => s + (stOf(p).n || 0), 0);
-    return [`*Rekap ${data.event.title}*`, A.fmtDate(data.event.date), `${m.name}, ${personSub(m)}`, '', `Selesai ${c('selesai')} dari ${pts.length} titik, ${n} temuan`, '',
-      ...pts.map(p => { const s = stOf(p); return `• ${p.code} ${p.name}: ${STATUS[s.s].label}${s.n ? `, ${s.n} temuan` : ''}${s.note ? ` (${s.note})` : ''}`; })].join('\n');
+    return [`*Rekap ${data.event.title}*`, A.fmtDate(data.event.date), `${m.name}, ${personSub(m)}`, '', `Selesai ${c('selesai')} dari ${pts.length} ${noun}, ${n} temuan`, '',
+      ...pts.map(p => { const s = stOf(p); return `• ${mixed ? `${place(p)}, ` : `${p.code} `}${p.name}: ${STATUS[s.s].label}${s.n ? `, ${s.n} temuan` : ''}${s.note ? ` (${s.note})` : ''}`; })].join('\n');
   }
   function sendRecap() {
     const m = me(); if (!m) return;
     const main = data.leaders.find(l => /koordinir|koordinator/i.test(l.role));
-    const co = [m.unit && m.unit.coordinator, main].find(x => x && x.name && x.name !== m.name && A.validPhone(x.phone));
+    const co = [!(m.team && !m.team.unitId) && m.unit && m.unit.coordinator, main].find(x => x && x.name && x.name !== m.name && A.validPhone(x.phone));
     // Tanpa nomor koordinator, WhatsApp membuka pilihan kontak.
     window.open(co ? A.waUrl(co.phone, recapText(m)) : `https://wa.me/?text=${encodeURIComponent(recapText(m))}`, '_blank', 'noopener');
   }
@@ -126,13 +141,13 @@
   let here = null, near = false;
   const sortPts = list => [...list].sort((a, b) => near && here
     ? (a.coords.length ? A.distance(here, a.coords[0]) : 1e12) - (b.coords.length ? A.distance(here, b.coords[0]) : 1e12)
-    : data.units.indexOf(unitOf(a)) - data.units.indexOf(unitOf(b)) || a.code.localeCompare(b.code, 'id', { numeric: true }));
-  const hay = p => { const ts = data.teams.filter(t => t.id === p.teamId || (!p.teamId && t.unitId === p.unitId)); return norm([p.code, p.name, p.feeder, p.section, unitOf(p).name, TYPES[p.type], teamLabel(p), p.note, ...p.tasks, ...ts.flatMap(t => t.members.map(m => m.name)), unitOf(p).coordinator.name].join(' ')); };
+    : data.units.indexOf(unitOf(a)) - data.units.indexOf(unitOf(b)) || (mixed && teamIdx(a) - teamIdx(b)) || a.code.localeCompare(b.code, 'id', { numeric: true }));
+  const hay = p => { const ts = data.teams.filter(t => t.id === p.teamId || (!p.teamId && t.unitId === p.unitId)); return norm([p.code, p.name, p.feeder, p.section, unitOf(p).name, TYPES[p.type], teamLabel(p), p.note, ...p.tasks, ...ts.flatMap(t => t.members.flatMap(m => [m.name, origin(m)])), unitOf(p).coordinator.name].join(' ')); };
   function filtered() {
     // Cocokkan awal kata, supaya "penyulang 5" tidak ikut menemukan "B5".
     const flat = s => ' ' + norm(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), words = flat(F.q).split(' ').filter(Boolean);
     return sortPts(data.points.filter(p => {
-      if (F.unit && p.unitId !== F.unit) return false;
+      if (F.unit && !A.pointUnits(data, p).includes(F.unit)) return false;
       if (F.team && !(p.teamId === F.team || (!p.teamId && teams.get(F.team) && p.unitId === teams.get(F.team).unitId) || (teams.get(F.team) && A.covers(teams.get(F.team), p)))) return false;
       if (F.feeder && p.feeder !== F.feeder) return false;
       if (F.type && p.type !== F.type) return false;
@@ -141,18 +156,19 @@
     }));
   }
   function renderFilters() {
-    const used = data.units.filter(u => data.points.some(p => p.unitId === u.id) || u.kind === 'ulp');
+    const used = data.units.filter(u => data.points.some(p => A.pointUnits(data, p).includes(u.id)) || (!mixed && u.kind === 'ulp'));
     if (F.unit && !used.some(u => u.id === F.unit)) F.unit = '';
     if (F.team && !teams.has(F.team)) F.team = '';
     $('unitChips').innerHTML = `<button type="button" data-unit="" aria-pressed="${!F.unit}">Semua</button>` + used.map(u => `<button type="button" data-unit="${u.id}" aria-pressed="${F.unit === u.id}" style="--c:${u.color}"><i></i>${esc(u.name)}</button>`).join('');
     const opt = (v, l, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
-    const T = data.teams.filter(t => !F.unit || t.unitId === F.unit || t.helps === 'all' || t.helps === F.unit);
+    const T = data.teams.filter(t => !F.unit || t.unitId === F.unit || t.members.some(m => m.unitId === F.unit) || t.helps === 'all' || t.helps === F.unit);
     if (F.team && !T.some(t => t.id === F.team)) F.team = '';
     $('fTeam').innerHTML = opt('', 'Semua regu', F.team) + T.map(t => opt(t.id, teamName(t), F.team)).join('');
-    const feeders = [...new Set(data.points.filter(p => !F.unit || p.unitId === F.unit).map(p => p.feeder).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+    const feeders = [...new Set(data.points.filter(p => !F.unit || A.pointUnits(data, p).includes(F.unit)).map(p => p.feeder).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
     if (F.feeder && !feeders.includes(F.feeder)) F.feeder = '';
     $('fFeeder').innerHTML = opt('', 'Semua penyulang', F.feeder) + feeders.map(f => opt(f, f, F.feeder)).join('');
     $('fType').innerHTML = opt('', 'Semua jenis', F.type) + Object.entries(TYPES).map(([k, v]) => opt(k, v, F.type)).join('');
+    $('fType').hidden = new Set(data.points.map(p => p.type)).size < 2; if ($('fType').hidden) F.type = '';
     $('fStatus').innerHTML = opt('', 'Semua status', F.status) + Object.entries(STATUS).map(([k, v]) => opt(k, v.long, F.status)).join('');
   }
 
@@ -161,11 +177,11 @@
     const row = (name, pts, color, main) => {
       const n = pts.length, c = k => pts.filter(p => stOf(p).s === k).length, w = k => n ? c(k) / n * 100 : 0;
       const finds = pts.reduce((s, p) => s + (stOf(p).n || 0), 0);
-      return `<div class="prog${main ? ' main' : ''}" style="--c:${color}"><div class="prog-top"><b>${esc(name)}</b><span>${c('selesai')} dari ${n} titik selesai</span></div>
+      return `<div class="prog${main ? ' main' : ''}" style="--c:${color}"><div class="prog-top"><b>${esc(name)}</b><span>${c('selesai')} dari ${n} ${noun} selesai</span></div>
         <div class="bar" role="img" aria-label="${c('selesai')} selesai, ${c('proses')} proses, ${c('kendala')} kendala, ${c('belum')} belum"><i class="selesai" style="width:${w('selesai')}%"></i><i class="proses" style="width:${w('proses')}%"></i><i class="kendala" style="width:${w('kendala')}%"></i></div>
         <small>${[c('proses') && `${c('proses')} sedang dikerjakan`, c('kendala') && `${c('kendala')} kendala`, finds && `${finds} temuan`].filter(Boolean).join(', ') || 'Belum ada laporan'}</small></div>`;
     };
-    $('progress').innerHTML = row('Seluruh kegiatan', data.points, '#102e37', true) + data.units.filter(u => u.kind === 'ulp').map(u => row(u.name, data.points.filter(p => p.unitId === u.id), u.color)).join('');
+    $('progress').innerHTML = row('Seluruh kegiatan', data.points, '#102e37', true) + (mixed ? [...new Set(data.points.map(p => p.feeder).filter(Boolean))].map(f => row(`Penyulang ${f}`, data.points.filter(p => p.feeder === f), A.feederColor(data, f))).join('') : '') + data.units.filter(u => u.kind === 'ulp' && !mixed).map(u => row(u.name, data.points.filter(p => p.unitId === u.id), u.color)).join('');
     $('workSub').textContent = db ? 'Status diperbarui langsung oleh petugas di lapangan.' : 'Status yang Anda isi tersimpan di perangkat ini saja.';
   }
 
@@ -173,15 +189,15 @@
   let shown = [], lastFit = '';
   function renderPoints(fit) {
     shown = filtered();
-    $('count').textContent = `${shown.length} dari ${data.points.length} titik`;
+    $('count').textContent = `${shown.length} dari ${data.points.length} ${noun}`;
     $('resetBtn').hidden = !Object.values(F).some(Boolean);
     $('points').innerHTML = shown.map(p => {
       const s = stOf(p), d = here && p.coords.length ? A.fmtDist(A.distance(here, p.coords[0])) : '';
       return `<article class="point" data-point="${p.id}" style="--c:${unitOf(p).color}">
-        <button type="button" class="point-main" data-open="${p.id}">${plate(p)}<span class="point-txt"><b>${esc(p.name)}</b><small>${esc(place(p) || TYPES[p.type])}</small><small>${esc(teamLabel(p))}</small></span></button>
+        <button type="button" class="point-main" data-open="${p.id}">${plate(p)}<span class="point-txt"><b>${esc(p.name)}</b><small>${esc(place(p) || TYPES[p.type])}</small><small>${esc(teamLabel(p))}${crewNames(p) ? `: ${esc(crewNames(p))}` : ''}</small></span></button>
         <div class="point-side">${badge(s.s)}${p.priority ? '<span class="prio">Prioritas</span>' : ''}${d ? `<small>${d}</small>` : ''}${s.n ? `<small>${s.n} temuan</small>` : ''}</div>
-        <div class="point-act">${p.coords.length ? `<button type="button" class="link" data-focus="${p.id}">Lihat di peta</button>${routeBtn(p, 'link')}` : '<small>Koordinat belum diisi</small>'}</div></article>`;
-    }).join('') || `<p class="blank">${data.points.length ? 'Tidak ada titik yang cocok. Ubah kata pencarian atau hapus filter.' : 'Titik inspeksi belum diisi. Admin dapat menambahkannya di halaman admin.'}</p>`;
+        <div class="point-act"${hasMap ? '' : ' hidden'}>${p.coords.length ? `<button type="button" class="link" data-focus="${p.id}">Lihat di peta</button>${routeBtn(p, 'link')}` : '<small>Koordinat belum diisi</small>'}</div></article>`;
+    }).join('') || `<p class="blank">${data.points.length ? 'Tidak ada titik yang cocok. Ubah kata pencarian atau hapus filter.' : 'Data inspeksi belum diisi. Admin dapat menambahkannya di halaman admin.'}</p>`;
     renderMarkers(fit);
   }
 
@@ -190,7 +206,7 @@
   if (map) { layer = L.layerGroup().addTo(map); const z = () => $('map').classList.toggle('far', map.getZoom() < 11.5); map.on('zoomend', z); z(); }
   else { $('map').hidden = true; $('mapFail').hidden = false; }
   function renderMarkers(fit) {
-    if (!map) return;
+    if (!map) return; map.invalidateSize();
     layer.clearLayers(); marks = new Map(); const all = [];
     shown.forEach(p => {
       if (!p.coords.length) return;
@@ -229,16 +245,16 @@
     const p = data.points.find(x => x.id === id); if (!p) return;
     openId = id; const s = stOf(p), u = unitOf(p), t = teams.get(p.teamId);
     const crews = t ? [t] : data.teams.filter(x => x.unitId === p.unitId), helpers = data.teams.filter(x => x.id !== p.teamId && A.covers(x, p) && A.isHelping(x, p));
-    const crewHtml = x => `<div class="crew"><b>${esc(teamName(x))}</b>${x.duty ? `<small>${esc(x.duty)}</small>` : ''}<ul>${x.members.map(m => `<li><span>${esc(m.name)}<small>${esc(m.role)}</small></span>${waLink(m.phone, m.name, `${hello()} Titik ${p.code} ${p.name}.`)}</li>`).join('')}</ul></div>`;
+    const crewHtml = x => `<div class="crew"><b>${esc(teamName(x))}</b>${x.vehicle ? `<small>Kendaraan ${esc(x.vehicle)}</small>` : ''}${x.duty ? `<small>${esc(x.duty)}</small>` : ''}<ul>${x.members.map(m => `<li><span>${esc(m.name)}<small>${esc([m.role, origin(m)].filter(Boolean).join(', '))}</small></span>${waLink(m.phone, m.name, `${hello()} Titik ${p.code} ${p.name}.`)}</li>`).join('')}</ul></div>`;
     formS = pre || s.s;
     $('sheetBody').innerHTML = `
-      <header class="sheet-head" style="--c:${u.color}">${plate(p)}<div><h2 id="sheetTitle">${esc(p.name)}</h2><p>${esc(u.name)}</p></div><button class="icon-btn" type="button" data-act="close" aria-label="Tutup">${icon('close')}</button></header>
+      <header class="sheet-head" style="--c:${u.color}">${plate(p)}<div><h2 id="sheetTitle">${esc(p.name)}</h2><p>${esc(u.name || teamLabel(p))}</p></div><button class="icon-btn" type="button" data-act="close" aria-label="Tutup">${icon('close')}</button></header>
       <div class="sheet-main">
         <div class="tags">${badge(s.s)}${p.priority ? '<span class="prio">Prioritas</span>' : ''}${s.by ? `<small>Diperbarui ${esc(s.by)}, ${A.fmtClock(s.at)} WIB${sync.pending(p.id) ? ', menunggu sinyal' : ''}</small>` : ''}</div>
         <dl class="facts"><div><dt>Jenis</dt><dd>${TYPES[p.type]}</dd></div>${p.feeder ? `<div><dt>Penyulang</dt><dd>${esc(p.feeder)}</dd></div>` : ''}${p.section ? `<div><dt>Section</dt><dd>${esc(p.section)}</dd></div>` : ''}
           <div><dt>${p.coords.length > 1 ? 'Koordinat awal' : 'Koordinat'}</dt><dd>${p.coords.length ? A.coordText(p.coords[0]) : 'Belum diisi'}</dd></div>${p.coords.length > 1 ? `<div><dt>Koordinat akhir</dt><dd>${A.coordText(p.coords[p.coords.length - 1])}</dd></div>` : ''}</dl>
         <div class="row">${routeBtn(p, 'btn dark')}${p.coords.length > 1 ? `<a class="btn" href="${A.mapsUrl(p.coords[p.coords.length - 1])}" target="_blank" rel="noopener">${icon('route')}Rute ke ujung akhir</a>` : ''}${p.coords.length ? `<button class="btn" type="button" data-copy="${A.coordText(p.coords[0])}">${icon('copy')}Salin koordinat</button>` : ''}<button class="btn" type="button" data-share="${p.id}">${icon('share')}Bagikan</button></div>
-        <h3>Tugas</h3>${p.tasks.length ? `<ul class="tasks">${p.tasks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="blank">Belum ada rincian tugas.</p>'}
+        ${p.tasks.length ? `<h3>Tugas</h3><ul class="tasks">${p.tasks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
         ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
         ${statusForm(p, s)}
         <h3>Petugas</h3><div class="crews">${crews.map(crewHtml).join('') || '<p class="blank">Regu belum diisi.</p>'}${helpers.map(crewHtml).join('')}</div>
@@ -251,7 +267,7 @@
   function statusForm(p, s) {
     const m = me();
     if (!m) return `<div class="st-form locked"><h3>Perbarui status</h3><p>Pilih nama Anda dulu supaya koordinator tahu siapa yang melapor.</p><button class="btn dark" type="button" data-act="find">Cari nama saya</button></div>`;
-    if (!mayEdit(p)) return `<div class="st-form locked"><p>Status titik ini diisi oleh ${esc(teamLabel(p))}.</p></div>`;
+    if (!mayEdit(p)) return `<div class="st-form locked"><p>Status ${noun} ini diisi oleh ${esc(teamLabel(p))}.</p></div>`;
     return `<form class="st-form" id="stForm"><h3>Perbarui status</h3>
       <div class="st-pick" role="group" aria-label="Status">${Object.entries(STATUS).map(([k, v]) => `<button type="button" class="${k}" data-s="${k}" aria-pressed="${k === formS}">${v.label}</button>`).join('')}</div>
       <div class="st-fields"><label>Jumlah temuan<input id="stN" type="number" min="0" max="999" inputmode="numeric" value="${s.n || ''}" placeholder="0" /></label><label>Catatan<input id="stNote" maxlength="300" value="${esc(s.note || '')}" placeholder="Misalnya: pohon dekat tiang 12" /></label></div>
@@ -266,8 +282,18 @@
   sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); const b = e.target.closest('[data-s]'); if (b) { formS = b.dataset.s; sheet.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); } });
 
   /* ---------- Tim & info ---------- */
+  function mixedTeams() {
+    const chip = m => { const u = units.get(m.unitId); return u ? `<small class="from" style="--c:${u.color}">${esc(u.name)}</small>` : `<small>${esc(m.role)}</small>`; };
+    const co = data.units.filter(u => u.coordinator.name);
+    return data.teams.filter(t => !t.unitId).map(t => {
+      const pts = data.points.filter(p => p.teamId === t.id), fs = [...new Set(pts.map(p => p.feeder).filter(Boolean))];
+      return `<article class="unit mixed" style="--c:${A.feederColor(data, fs[0])}"><header><h3>${esc(t.name)}</h3><span>${esc([fs.join(', '), t.vehicle].filter(Boolean).join(', '))}</span></header>
+        ${t.duty ? `<p>${esc(t.duty)}</p>` : ''}<div class="team"><ul>${t.members.map(m => `<li><button type="button" data-person="${esc(`t|${t.id}|${norm(m.name)}`)}"><span>${esc(m.name)}</span>${chip(m)}</button>${waLink(m.phone, m.name, hello())}</li>`).join('')}</ul></div>
+        ${pts.length ? `<ul class="team-sec">${pts.map(p => `<li><button type="button" data-open="${p.id}"><b>${esc(p.section || p.code)}</b><span>${esc(p.name)}</span></button></li>`).join('')}</ul>` : `<p class="blank">Belum ada ${noun}.</p>`}</article>`;
+    }).join('') + (co.length ? `<article class="unit" style="--c:#102e37"><header><h3>Koordinator</h3></header>${co.map(u => `<div class="unit-co"><span><small>${esc(u.name)}</small><b>${esc(u.coordinator.name)}</b></span>${waLink(u.coordinator.phone, u.coordinator.name, hello())}</div>`).join('')}</article>` : '');
+  }
   function renderTeams() {
-    $('units').innerHTML = data.units.map(u => {
+    $('units').innerHTML = (mixed ? mixedTeams() : '') + data.units.filter(u => !mixed || data.teams.some(t => t.unitId === u.id)).map(u => {
       const ts = data.teams.filter(t => t.unitId === u.id), n = ts.reduce((s, t) => s + t.members.length, 0);
       return `<article class="unit" style="--c:${u.color}"><header><h3>${esc(u.name)}</h3><span>${n} petugas</span></header>
         ${u.coordinator.name ? `<div class="unit-co"><span><small>Koordinator</small><b>${esc(u.coordinator.name)}</b></span>${waLink(u.coordinator.phone, u.coordinator.name, hello())}</div>` : ''}
@@ -287,6 +313,13 @@
   /* ---------- Salin & cetak ---------- */
   function listText() {
     const out = [`*${data.event.title}*`, `${A.fmtDate(data.event.date)}, ${A.hm(data.event.start)} sampai ${A.hm(data.event.end)} WIB`]; let last = '';
+    if (mixed) {
+      shown.forEach(p => {
+        const t = teams.get(p.teamId);
+        if (!(near && here) && p.teamId !== last) { last = p.teamId; out.push('', `*${teamLabel(p)}*${t && t.vehicle ? ` (${t.vehicle})` : ''}`); if (t) out.push(t.members.map(m => m.name + (origin(m) ? ` (${origin(m)})` : '')).join(', ')); }
+        out.push(`• ${place(p)}: ${p.name}, ${STATUS[stOf(p).s].label}${p.coords.length ? `\n  ${A.mapsUrl(p.coords[0])}` : ''}`);
+      }); return out.join('\n');
+    }
     shown.forEach(p => {
       if (!(near && here) && p.unitId !== last) { last = p.unitId; out.push('', `*${unitOf(p).name}*`); }
       out.push(`• ${p.code} ${p.name}${place(p) ? ` (${place(p)})` : ''}, ${teamLabel(p)}: ${STATUS[stOf(p).s].label}${p.coords.length ? `\n  ${A.mapsUrl(p.coords[0])}` : ''}`);
@@ -295,7 +328,10 @@
   function buildPrint() {
     const e = data.event;
     $('printArea').innerHTML = `<h1>${esc(e.title)}</h1><p>${esc(A.fmtDate(e.date))}, ${esc(A.hm(e.start))} sampai ${esc(A.hm(e.end))} WIB. Penyelenggara ${esc(e.organizer)}, tuan rumah ${esc(e.host)}.<br>${data.leaders.map(l => `${esc(l.role)}: ${esc(l.name)}`).join('. ')}</p>` +
-      data.units.map(u => { const ts = data.teams.filter(t => t.unitId === u.id), ps = sortPts(data.points.filter(p => p.unitId === u.id));
+      (mixed ? `<table><thead><tr><th>Regu</th><th>Penyulang</th><th>Section</th><th>Segment / lokasi</th><th>Personel</th><th>Kendaraan</th><th>Status</th></tr></thead>${data.teams.filter(t => !t.unitId).map(t => { const ps = sortPts(data.points.filter(p => p.teamId === t.id)), n = ps.length || 1;
+        const who = t.members.map(m => esc(m.name) + (origin(m) ? ` (${esc(origin(m))})` : '')).join('<br>');
+        return `<tbody>${(ps.length ? ps : [null]).map((p, i) => `<tr>${i ? '' : `<td rowspan="${n}"><b>${esc(t.name)}</b></td>`}<td>${p ? esc(p.feeder) : ''}</td><td>${p ? esc(p.section) : ''}</td><td>${p ? esc(p.name) : ''}</td>${i ? '' : `<td rowspan="${n}">${who}</td><td rowspan="${n}">${esc(t.vehicle)}</td>`}<td>${p ? STATUS[stOf(p).s].label : ''}</td></tr>`).join('')}</tbody>`; }).join('')}</table>` : '') +
+      data.units.filter(u => !mixed || data.teams.some(t => t.unitId === u.id) || data.points.some(p => p.unitId === u.id)).map(u => { const ts = data.teams.filter(t => t.unitId === u.id), ps = sortPts(data.points.filter(p => p.unitId === u.id));
         return `<section><h2>${esc(u.name)}</h2>${u.coordinator.name ? `<p>Koordinator: ${esc(u.coordinator.name)}</p>` : ''}${ts.map(t => `<p><b>${esc(t.name)}:</b> ${t.members.map(m => esc(m.name) + (m.role ? ` (${esc(m.role)})` : '')).join(', ')}</p>`).join('')}
         ${ps.length ? `<table><thead><tr><th>Kode</th><th>Titik</th><th>Penyulang / section</th><th>Regu</th><th>Koordinat</th><th>Tugas</th><th>Status</th></tr></thead><tbody>${ps.map(p => `<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(place(p))}</td><td>${esc(p.teamId ? teamName(teams.get(p.teamId)) : 'Semua regu')}</td><td>${p.coords.length ? A.coordText(p.coords[0]) : ''}</td><td>${p.tasks.map(esc).join('; ')}</td><td>${STATUS[stOf(p).s].label}</td></tr>`).join('')}</tbody></table>` : ''}</section>`; }).join('');
   }
@@ -346,7 +382,8 @@
   function renderAll(fit) { index(); renderHero(); renderFilters(); renderTeams(); renderInfo(); renderMine(); renderProgress(); renderPoints(fit); }
   const sync = A.createSync({
     db, localKey: preview ? 'asiikStatusPratinjau' : 'asiikStatusLokal',
-    onConfig: d => { data = d; lastFit = ''; renderAll(true); applyLink(); },
+    // data.js yang lebih baru daripada terbitan lama tetap dipakai
+    onConfig: d => { if (d.updated < baseUpdated) return; data = d; lastFit = ''; renderAll(true); applyLink(); },
     onStatus: s => { status = s; renderMine(); renderProgress(); renderPoints(); },
     onState: (s, n) => { const x = SYNC[s]; if (!x) return; $('sync').className = 'sync ' + s; $('syncText').textContent = n ? `${n} belum terkirim` : x[0]; },
     onReject: () => A.toast('Status ditolak server. Minta admin memeriksa aturan Firebase.')

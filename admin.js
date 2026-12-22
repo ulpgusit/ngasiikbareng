@@ -81,8 +81,20 @@
   });
 
   /* ---------- Tim ---------- */
+  function mixedCard() {
+    const ts = draft.teams.filter(t => !t.unitId); if (!ts.length) return '';
+    return `<div class="card unit" style="--c:#102e37"><div class="card-h"><h3>Regu campuran</h3></div><div class="regus">${ts.map(t => `<div class="regu" data-t="${t.id}"><div class="r"><input data-tk="name" value="${esc(t.name)}" aria-label="Nama regu" placeholder="Nama regu" /><button class="btn sm danger" type="button" data-delteam>Hapus regu</button></div>
+      <label class="f"><span>Kendaraan</span><input data-tk="vehicle" value="${esc(t.vehicle || '')}" placeholder="Misalnya: Roda 4" /></label>
+      <label class="f"><span>Tugas regu</span><input data-tk="duty" value="${esc(t.duty || '')}" placeholder="Boleh dikosongkan" /></label>
+      ${t.members.map((m, i) => `<div class="member mix" data-m="${i}"><input data-mk="name" value="${esc(m.name)}" placeholder="Nama" aria-label="Nama" /><select data-mk="unitId" aria-label="Asal unit">${opt('', 'Asal unit', m.unitId || '')}${draft.units.map(u => opt(u.id, u.name, m.unitId)).join('')}</select><input data-mk="role" value="${esc(m.role)}" placeholder="Peran" aria-label="Peran" /><input data-mk="phone" value="${esc(m.phone)}" placeholder="No. HP" aria-label="Nomor HP" inputmode="tel" /><button class="x" type="button" data-delmember aria-label="Hapus ${esc(m.name)}">×</button></div>`).join('')}
+      <button class="btn sm" type="button" data-addmember>Tambah anggota</button></div>`).join('')}</div></div>`;
+  }
+  $('addMixed').addEventListener('click', () => {
+    draft.teams.push({ id: uid('t'), unitId: '', name: `Regu ${draft.teams.filter(x => !x.unitId).length + 1}`, duty: '', vehicle: '', helps: '', members: [{ name: '', role: '', phone: '' }] });
+    save(); renderTeams(); const r = $('unitList').querySelector('.regus').lastElementChild; r.scrollIntoView({ block: 'center' }); r.querySelector('[data-mk=name]').focus();
+  });
   function renderTeams() {
-    $('unitList').innerHTML = draft.units.map(u => {
+    $('unitList').innerHTML = mixedCard() + draft.units.map(u => {
       const ts = draft.teams.filter(t => t.unitId === u.id);
       return `<div class="card unit" style="--c:${u.color}" data-u="${u.id}"><div class="unit-h">
         <label class="f"><span>Warna</span><input type="color" data-uk="color" value="${u.color}" /></label>
@@ -127,7 +139,7 @@
       if (!confirm(`Hapus ${u.name} beserta semua regu${n ? ` dan ${n} titiknya` : ''}?`)) return;
       const gone = new Set(draft.teams.filter(x => x.unitId === u.id).map(x => x.id));
       draft.units = draft.units.filter(x => x !== u); draft.teams = draft.teams.filter(x => !gone.has(x.id)); draft.points = draft.points.filter(p => p.unitId !== u.id);
-      draft.points.forEach(p => { if (gone.has(p.teamId)) p.teamId = ''; }); draft.teams.forEach(x => { if (x.helps === u.id) x.helps = ''; }); save(); renderTeams();
+      draft.points.forEach(p => { if (gone.has(p.teamId)) p.teamId = ''; }); draft.teams.forEach(x => { x.members.forEach(m => { if (m.unitId === u.id) delete m.unitId; }); if (x.helps === u.id) x.helps = ''; }); save(); renderTeams();
     }
   });
   document.querySelectorAll('[data-addunit]').forEach(b => b.addEventListener('click', () => {
@@ -138,7 +150,8 @@
   /* ---------- Titik ---------- */
   let cur = '', map = null, layer = null;
   const P = () => draft.points.find(p => p.id === cur), U = id => draft.units.find(u => u.id === id) || { name: '', code: '', color: '#495057' }, T = id => draft.teams.find(t => t.id === id);
-  const tLabel = t => `${t.name}, ${U(t.unitId).name}`;
+  const tLabel = t => t.unitId ? `${t.name}, ${U(t.unitId).name}` : t.name;
+  const pColor = p => p.unitId ? U(p.unitId).color : A.feederColor(draft, p.feeder);
   function nextCode(unitId) {
     const c = U(unitId).code || 'TTK', n = draft.points.map(p => p.code.match(/^(.*)-(\d+)$/)).filter(m => m && m[1] === c).reduce((m, x) => Math.max(m, Number(x[2])), 0);
     return `${c}-${String(n + 1).padStart(2, '0')}`;
@@ -155,8 +168,8 @@
   }
   function renderList() {
     const q = norm($('pq').value), un = $('pUnit').value;
-    const l = draft.points.filter(p => (!un || p.unitId === un) && norm([p.code, p.name, p.feeder, p.section].join(' ')).includes(q));
-    $('plist').innerHTML = l.map(p => `<button type="button" data-p="${p.id}" aria-current="${p.id === cur}"><span class="plate" style="--c:${U(p.unitId).color}">${esc(p.code || '?')}</span><span><b>${esc(p.name || 'Tanpa nama')}</b><small>${esc([p.feeder, p.section].filter(Boolean).join(', ') || TYPES[p.type])}</small>${p.coords.length ? '' : '<small class="err-in">Belum ada koordinat</small>'}</span></button>`).join('') || `<p>${draft.points.length ? 'Tidak ada yang cocok.' : 'Belum ada titik. Klik “Tambah titik”, atau unggah dari Excel.'}</p>`;
+    const l = draft.points.filter(p => (!un || A.pointUnits(draft, p).includes(un)) && norm([p.code, p.name, p.feeder, p.section].join(' ')).includes(q));
+    $('plist').innerHTML = l.map(p => `<button type="button" data-p="${p.id}" aria-current="${p.id === cur}"><span class="plate" style="--c:${pColor(p)}">${esc(p.code || '?')}</span><span><b>${esc(p.name || 'Tanpa nama')}</b><small>${esc([p.feeder, p.section].filter(Boolean).join(', ') || TYPES[p.type])}</small>${p.coords.length ? '' : '<small class="err-in">Belum ada koordinat</small>'}</span></button>`).join('') || `<p>${draft.points.length ? 'Tidak ada yang cocok.' : 'Belum ada titik. Klik “Tambah titik”, atau unggah dari Excel.'}</p>`;
   }
   function renderForm() {
     const p = P(); $('mapTools').hidden = !p;
@@ -167,8 +180,8 @@
       <label class="f"><span>Kode</span><input data-pk="code" value="${esc(p.code)}" /></label>
       <label class="f w2"><span>Nama titik</span><input data-pk="name" value="${esc(p.name)}" placeholder="Misalnya: Gardu GS-012 Simpang Meriam" /></label>
       <label class="f"><span>Jenis</span><select data-pk="type">${Object.entries(TYPES).map(([k, v]) => opt(k, v, p.type)).join('')}</select></label>
-      <label class="f"><span>ULP pelaksana</span><select data-pk="unitId">${draft.units.map(u => opt(u.id, u.name, p.unitId)).join('')}</select></label>
-      <label class="f"><span>Regu</span><select data-pk="teamId">${opt('', 'Semua regu ULP ini', p.teamId)}${own.map(t => opt(t.id, t.name, p.teamId)).join('')}${other.length ? `<optgroup label="Regu lain">${other.map(t => opt(t.id, tLabel(t), p.teamId)).join('')}</optgroup>` : ''}</select></label>
+      <label class="f"><span>ULP pelaksana</span><select data-pk="unitId">${opt('', 'Regu campuran', p.unitId)}${draft.units.map(u => opt(u.id, u.name, p.unitId)).join('')}</select></label>
+      <label class="f"><span>Regu</span><select data-pk="teamId">${opt('', p.unitId ? 'Semua regu ULP ini' : 'Belum dibagi', p.teamId)}${own.map(t => opt(t.id, t.name, p.teamId)).join('')}${other.length ? `<optgroup label="Regu lain">${other.map(t => opt(t.id, tLabel(t), p.teamId)).join('')}</optgroup>` : ''}</select></label>
       <label class="f"><span>Penyulang</span><input data-pk="feeder" list="feeders" value="${esc(p.feeder)}" /></label>
       <label class="f"><span>Section</span><input data-pk="section" list="sections" value="${esc(p.section)}" /></label>
       <label class="f w2"><span>Tugas, satu per baris</span><textarea rows="4" data-pk="tasks">${esc(p.tasks.join('\n'))}</textarea></label>
@@ -181,7 +194,7 @@
   function coordMsg(bad) {
     const p = P(), m = $('coordMsg'); if (!p || !m) return; const out = p.coords.filter(c => !A.inNias(c));
     m.className = bad && bad.length || out.length ? 'err-in' : '';
-    m.textContent = bad && bad.length ? (/goo\.gl/.test(bad[0]) ? 'Tautan pendek Google Maps tidak memuat koordinat. Buka tautannya, tekan lama di lokasi, lalu salin angkanya.' : `Tidak terbaca: ${bad[0].slice(0, 60)}`) : out.length ? `${A.coordText(out[0])} berada di luar Pulau Nias. Periksa lagi.` : p.type === 'titik' ? 'Satu koordinat, atau tempel tautan Google Maps.' : 'Satu koordinat per baris, berurutan dari awal sampai akhir jalur.';
+    m.textContent = bad && bad.length ? (/goo\.gl|me-qr/.test(bad[0]) ? 'Tautan pendek tidak memuat koordinat. Buka tautannya, tekan lama di lokasi, lalu salin angkanya.' : `Tidak terbaca: ${bad[0].slice(0, 60)}`) : out.length ? `${A.coordText(out[0])} berada di luar Pulau Nias. Periksa lagi.` : p.type === 'titik' ? 'Satu koordinat, atau tempel tautan Google Maps.' : 'Satu koordinat per baris, berurutan dari awal sampai akhir jalur.';
   }
   function tools() {
     const p = P(); if (!p) return;
@@ -191,12 +204,12 @@
   function drawMap(fit) {
     if (!map) return; layer.clearLayers(); const p = P(); map.getContainer().classList.toggle('draw', !!p);
     draft.points.forEach(o => {
-      if (o === p || !o.coords.length) return; const c = U(o.unitId).color;
+      if (o === p || !o.coords.length) return; const c = pColor(o);
       if (o.coords.length > 1) L.polyline(o.coords, { color: c, weight: 3, opacity: .5, interactive: false }).addTo(layer);
       L.marker(o.coords[0], { title: `${o.code} ${o.name}`, icon: L.divIcon({ className: 'pole dim', iconSize: [0, 0], html: `<div class="pole-in" style="--c:${c}"><span>${esc(o.code)}</span><i></i></div>` }) }).on('click', () => pick(o.id)).addTo(layer);
     });
     if (p) {
-      const c = U(p.unitId).color; let ln = null;
+      const c = pColor(p); let ln = null;
       if (p.coords.length > 1) ln = L.polyline(p.coords, { color: c, weight: 5, interactive: false }).addTo(layer);
       p.coords.forEach((co, i) => L.marker(co, { draggable: true, zIndexOffset: 1000, icon: L.divIcon({ className: '', iconSize: [26, 26], html: `<div class="vtx" style="--c:${c}">${p.coords.length > 1 ? i + 1 : ''}</div>` }) })
         .on('drag', ev => { const ll = ev.target.getLatLng(); p.coords[i] = r6(ll); if (ln) ln.setLatLngs(p.coords); }).on('dragend', () => coordsChanged()).addTo(layer));
@@ -210,7 +223,7 @@
   function renderChecks() {
     const out = [], pts = draft.points, no = pts.filter(p => !p.coords.length), far = pts.filter(p => p.coords.some(c => !A.inNias(c))), nt = pts.filter(p => !p.teamId);
     const dup = pts.filter((p, i) => p.code && pts.findIndex(q => norm(q.code) === norm(p.code)) !== i);
-    const idle = draft.teams.filter(t => U(t.unitId).kind === 'ulp' && pts.length && !pts.some(p => A.covers(t, p)));
+    const idle = draft.teams.filter(t => (!t.unitId || U(t.unitId).kind === 'ulp') && pts.length && !pts.some(p => A.covers(t, p)));
     const names = l => l.slice(0, 8).map(p => p.code || p.name).join(', ') + (l.length > 8 ? ` dan ${l.length - 8} lainnya` : '');
     if (no.length) out.push(`Belum ada koordinat: ${names(no)}.`); if (far.length) out.push(`Koordinat di luar Pulau Nias: ${names(far)}.`);
     if (dup.length) out.push(`Kode dipakai lebih dari sekali: ${names(dup)}.`); if (nt.length) out.push(`Belum dibagi ke regu, jadi tampil untuk semua regu ULP-nya: ${names(nt)}.`);
@@ -220,8 +233,8 @@
   $('plist').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) pick(b.dataset.p); });
   $('pq').addEventListener('input', renderList); $('pUnit').addEventListener('change', renderList);
   $('addPoint').addEventListener('click', () => {
-    const last = P(), un = $('pUnit').value || (last && last.unitId) || (draft.units[0] || {}).id; if (!un) { A.toast('Tambahkan ULP dulu di tab Tim.'); return; }
-    const p = { id: uid('p'), code: nextCode(un), name: '', unitId: un, teamId: last && last.unitId === un ? last.teamId : '', type: 'titik', feeder: '', section: '', coords: [], priority: false, tasks: [], note: '' };
+    const last = P(), mix = A.isMixed(draft) && !(last && last.unitId), un = mix ? '' : $('pUnit').value || (last && last.unitId) || (draft.units[0] || {}).id; if (!un && !mix) { A.toast('Tambahkan ULP dulu di tab Tim.'); return; }
+    const p = { id: uid('p'), code: nextCode(un), name: '', unitId: un, teamId: last && last.unitId === un ? last.teamId : '', type: mix ? 'section' : 'titik', feeder: mix && last ? last.feeder : '', section: '', coords: [], priority: false, tasks: [], note: '' };
     draft.points.push(p); $('pq').value = ''; save(); pick(p.id); renderChecks(); $('pform').querySelector('[data-pk=name]').focus();
   });
   $('pform').addEventListener('input', e => {
@@ -246,14 +259,15 @@
   function dl(name, blob) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
   const H = l => l.map(v => ({ v, s: 3 })), R = l => l.map(v => ({ v, s: 4 }));
   function buildXlsx() {
-    const tim = [H(['ULP / TIM', 'JENIS', 'REGU', 'NAMA', 'PERAN', 'NO HP', 'MEMBANTU'])];
+    const tim = [H(['ULP / TIM', 'JENIS', 'REGU', 'NAMA', 'PERAN', 'NO HP', 'MEMBANTU', 'KENDARAAN'])];
     draft.units.forEach(u => {
       const j = u.kind === 'ulp' ? 'ULP' : 'Bantuan'; tim.push(R([u.name, j, '', u.coordinator.name, 'Koordinator', u.coordinator.phone, '']));
       draft.teams.filter(t => t.unitId === u.id).forEach(t => (t.members.length ? t.members : [{}]).forEach(m => tim.push(R([u.name, j, t.name, m.name || '', m.role || '', m.phone || '', t.helps === 'all' ? 'Semua' : t.helps ? U(t.helps).name : '']))));
     });
+    draft.teams.filter(t => !t.unitId).forEach(t => t.members.forEach(m => tim.push(R([U(m.unitId).name, 'Campuran', t.name, m.name, m.role || '', m.phone || '', '', t.vehicle || '']))));
     const tt = [H(['KODE', 'NAMA TITIK', 'ULP', 'REGU', 'JENIS', 'PENYULANG', 'SECTION', 'KOORDINAT', 'TUGAS', 'PRIORITAS', 'CATATAN'])];
-    draft.points.forEach(p => { const t = T(p.teamId); tt.push(R([p.code, p.name, U(p.unitId).name, t ? (t.unitId === p.unitId ? t.name : `${t.name} / ${U(t.unitId).name}`) : '', TYPES[p.type], p.feeder, p.section, p.coords.map(A.coordText).join('; '), p.tasks.join('; '), p.priority ? 'Ya' : '', p.note])); });
-    return X.writeWorkbook([{ name: 'Tim', rows: tim, cols: [24, 11, 18, 32, 22, 18, 22], freeze: { x: 0, y: 1 } }, { name: 'Titik', rows: tt, cols: [11, 34, 22, 22, 18, 22, 18, 40, 50, 11, 34], freeze: { x: 0, y: 1 } }]);
+    draft.points.forEach(p => { const t = T(p.teamId); tt.push(R([p.code, p.name, p.unitId ? U(p.unitId).name : 'Campuran', t ? (t.unitId === p.unitId ? t.name : `${t.name} / ${U(t.unitId).name}`) : '', TYPES[p.type], p.feeder, p.section, p.coords.map(A.coordText).join('; '), p.tasks.join('; '), p.priority ? 'Ya' : '', p.note])); });
+    return X.writeWorkbook([{ name: 'Tim', rows: tim, cols: [24, 11, 18, 32, 22, 18, 22, 14], freeze: { x: 0, y: 1 } }, { name: 'Titik', rows: tt, cols: [11, 34, 22, 22, 18, 22, 18, 40, 50, 11, 34], freeze: { x: 0, y: 1 } }]);
   }
   $('dlXlsx').addEventListener('click', () => dl('inspeksi-asiik-tim-dan-titik.xlsx', buildXlsx()));
   function sheetRows(sheets, test) {
@@ -270,8 +284,15 @@
     const unit = (name, kind) => { let u = d.units.find(x => norm(x.name) === norm(name)); if (!u) { u = { id: uid('u'), code: name.replace(/^ULP\s+/i, '').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase(), name, kind: kind || 'ulp', color: A.PALETTE[d.units.length % A.PALETTE.length], coordinator: { name: '', phone: '' } }; d.units.push(u); } return u; };
     if (tr) {
       const old = d.teams; d.teams = []; d.units.forEach(u => u.coordinator = { name: '', phone: '' });
-      const rows = tr.filter(g => g('ULP / TIM')); rows.forEach(g => { const u = unit(g('ULP / TIM')); u.kind = /bantu/i.test(g('JENIS')) ? 'bantuan' : 'ulp'; });
+      const isMix = g => /^campur/i.test(g('JENIS')), rows = tr.filter(g => g('ULP / TIM') || (isMix(g) && g('REGU'))); rows.forEach(g => { if (isMix(g)) return; const u = unit(g('ULP / TIM')); u.kind = /bantu/i.test(g('JENIS')) ? 'bantuan' : 'ulp'; });
       rows.forEach(g => {
+        if (isMix(g)) {
+          const rn = g('REGU') || 'Regu 1'; let t = d.teams.find(x => !x.unitId && norm(x.name) === norm(rn));
+          if (!t) { const o = old.find(x => !x.unitId && norm(x.name) === norm(rn)); t = { id: o ? o.id : uid('t'), unitId: '', name: rn, duty: o ? o.duty : '', vehicle: '', helps: '', members: [] }; d.teams.push(t); }
+          if (g('KENDARAAN')) t.vehicle = g('KENDARAAN');
+          if (g('NAMA')) t.members.push({ name: g('NAMA'), role: g('PERAN'), phone: g('NO HP'), ...(g('ULP / TIM') ? { unitId: unit(g('ULP / TIM')).id } : {}) });
+          return;
+        }
         const u = unit(g('ULP / TIM')), regu = g('REGU'), m = { name: g('NAMA'), role: g('PERAN'), phone: g('NO HP') };
         if (!regu && /^koordinator/i.test(m.role)) { u.coordinator = { name: m.name, phone: m.phone }; return; }
         const rn = regu || 'Regu 1'; let t = d.teams.find(x => x.unitId === u.id && norm(x.name) === norm(rn));
@@ -284,7 +305,7 @@
       const old = d.points; d.points = [];
       pr.filter(g => g('NAMA TITIK') || g('KODE')).forEach(g => {
         const name = g('NAMA TITIK') || g('KODE'), code = g('KODE'), ul = g('ULP'); if (!ul) { warn.push(`${name}: kolom ULP kosong, baris dilewati.`); return; }
-        const u = unit(ul), c = A.parseCoords(g('KOORDINAT')); if (c.bad.length) warn.push(`${code || name}: koordinat “${c.bad[0].slice(0, 40)}” tidak terbaca.`);
+        const u = /^campur/i.test(ul) ? { id: '', name: 'regu campuran' } : unit(ul), c = A.parseCoords(g('KOORDINAT')); if (c.bad.length) warn.push(`${code || name}: koordinat “${c.bad[0].slice(0, 40)}” tidak terbaca.`);
         const [rn, ru] = g('REGU').split('/').map(s => s.trim()), t = rn && d.teams.find(x => norm(x.name) === norm(rn) && x.unitId === (ru ? (d.units.find(y => norm(y.name) === norm(ru)) || {}).id : u.id));
         if (rn && !t) warn.push(`${code || name}: regu “${g('REGU')}” tidak ditemukan di ${u.name}.`);
         const jn = norm(g('JENIS')), type = /^sec|^seksi/.test(jn) ? 'section' : /^peny/.test(jn) ? 'penyulang' : jn || c.coords.length < 2 ? 'titik' : 'section';
@@ -310,7 +331,7 @@
   const stOf = p => status[p.id] && STATUS[status[p.id].s] ? status[p.id] : { s: 'belum' };
   function renderStatus() {
     $('statusSub').textContent = DB ? 'Diperbarui langsung dari lapangan.' : 'Firebase belum dihubungkan, jadi yang tampil hanya status dari perangkat ini.';
-    $('statusTable').innerHTML = `<table><thead><tr><th>Kode</th><th>Titik</th><th>Regu</th><th>Status</th><th>Temuan</th><th>Catatan</th><th>Pelapor</th><th>Jam</th></tr></thead><tbody>${live.points.map(p => { const s = stOf(p), t = live.teams.find(x => x.id === p.teamId), u = live.units.find(x => x.id === p.unitId); return `<tr><td><b>${esc(p.code)}</b></td><td>${esc(p.name)}</td><td>${esc(t ? `${t.name}, ${u ? u.name : ''}` : u ? u.name : '')}</td><td><span class="st ${s.s}">${STATUS[s.s].label}</span></td><td>${s.n || ''}</td><td>${esc(s.note || '')}</td><td>${esc(s.by || '')}</td><td>${s.at ? A.fmtClock(s.at) : ''}</td></tr>`; }).join('')}</tbody></table>`;
+    $('statusTable').innerHTML = `<table><thead><tr><th>Kode</th><th>Titik</th><th>Regu</th><th>Status</th><th>Temuan</th><th>Catatan</th><th>Pelapor</th><th>Jam</th></tr></thead><tbody>${live.points.map(p => { const s = stOf(p), t = live.teams.find(x => x.id === p.teamId), u = live.units.find(x => x.id === p.unitId); return `<tr><td><b>${esc(p.code)}</b></td><td>${esc(p.name)}</td><td>${esc([t && t.name, u && u.name].filter(Boolean).join(', '))}</td><td><span class="st ${s.s}">${STATUS[s.s].label}</span></td><td>${s.n || ''}</td><td>${esc(s.note || '')}</td><td>${esc(s.by || '')}</td><td>${s.at ? A.fmtClock(s.at) : ''}</td></tr>`; }).join('')}</tbody></table>`;
   }
   $('dlStatus').addEventListener('click', () => {
     const rows = [H(['KODE', 'NAMA TITIK', 'ULP', 'REGU', 'PENYULANG', 'SECTION', 'STATUS', 'TEMUAN', 'CATATAN', 'PELAPOR', 'JAM'])];
@@ -321,6 +342,7 @@
     const c = (l, k) => l.filter(p => stOf(p).s === k).length, sum = l => l.reduce((s, p) => s + (stOf(p).n || 0), 0), pts = live.points;
     const out = [`*Rekap ${live.event.title}*`, `${A.fmtDate(live.event.date)}, pukul ${A.fmtClock(Date.now())} WIB`, '', `Selesai ${c(pts, 'selesai')} dari ${pts.length} titik, ${sum(pts)} temuan`];
     live.units.forEach(u => { const l = pts.filter(p => p.unitId === u.id); if (l.length) out.push(`• ${u.name}: selesai ${c(l, 'selesai')}/${l.length}, proses ${c(l, 'proses')}, kendala ${c(l, 'kendala')}, temuan ${sum(l)}`); });
+    if (A.isMixed(live)) live.teams.filter(t => !t.unitId).forEach(t => { const l = pts.filter(p => p.teamId === t.id); if (l.length) out.push(`• ${t.name}: selesai ${c(l, 'selesai')}/${l.length}, proses ${c(l, 'proses')}, kendala ${c(l, 'kendala')}, temuan ${sum(l)}`); });
     const k = pts.filter(p => stOf(p).s === 'kendala'); if (k.length) out.push('', '*Kendala*', ...k.map(p => `• ${p.code} ${p.name}${stOf(p).note ? `: ${stOf(p).note}` : ''}`));
     A.copyText(out.join('\n'), 'Rekap disalin. Tempel di WhatsApp.');
   });
@@ -383,12 +405,15 @@
   function start() {
     $('gate').hidden = true; $('app').hidden = false;
     const saved = store.get(DRAFT);
-    draft = saved && saved.data ? A.normalize(saved.data) : clone(live); base = saved ? saved.base || 0 : live.updated;
+    // Draf dari sebelum data.js ini dipasang tidak boleh menimpa data baru; simpan sebagai cadangan.
+    const stale = saved && saved.data && (saved.base || 0) < live.updated;
+    if (stale) store.set('asiikDraftLama', saved);
+    draft = saved && saved.data && !stale ? A.normalize(saved.data) : clone(live); base = saved && !stale ? saved.base || 0 : live.updated;
     sync = A.createSync({
       db: DB,
       onStatus: s => { status = s; if (!document.querySelector('[data-panel=status]').hidden) renderStatus(); },
       onConfig: d => {
-        if (d.updated === live.updated) return; const was = dirty(); live = d;
+        if (d.updated <= live.updated) return; const was = dirty(); live = d;
         if (!was) { draft = clone(d); base = d.updated; cur = ''; saveNow(); show(sessionStorage.getItem('asiikTab') || 'event'); }
         else { saveNow(); if (d.updated > base) A.toast('Data yang tayang lebih baru daripada draf ini. Periksa sebelum menerbitkan.'); }
       }

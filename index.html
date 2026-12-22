@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <link rel="stylesheet" href="style.css?v=1" />
+  <link rel="stylesheet" href="style.css?v=2" />
   <link rel="stylesheet" href="tim.css?v=6" />
 </head>
 <body>
@@ -41,7 +41,7 @@
           <p class="hero-when"><b id="heroDate"></b><span id="heroTime"></span></p>
           <p class="hero-state" id="heroState" role="status"></p>
           <div class="finder">
-            <label for="who">Cari nama Anda untuk melihat titik dan tugas</label>
+            <label for="who">Cari nama Anda untuk melihat regu dan tugas</label>
             <div class="finder-box"><span data-icon="search"></span><input id="who" type="search" autocomplete="off" placeholder="Ketik nama petugas" role="combobox" aria-expanded="false" aria-controls="whoList" /></div>
             <div class="finder-list" id="whoList" role="listbox" hidden></div>
           </div>
@@ -56,7 +56,7 @@
     <section class="section work" id="titik">
       <div class="wrap">
         <div class="head">
-          <div><h2>Peta dan titik inspeksi</h2><p id="workSub"></p></div>
+          <div><h2 id="workTitle">Peta dan titik inspeksi</h2><p id="workSub"></p></div>
           <div class="head-actions">
             <button class="btn" id="copyList" type="button" data-icon="copy">Salin daftar</button>
             <button class="btn" id="printBtn" type="button" data-icon="print">Cetak</button>
@@ -65,7 +65,7 @@
         <div class="progress" id="progress"></div>
 
         <div class="filters">
-          <label class="f-search"><span data-icon="search"></span><input id="q" type="search" placeholder="Cari titik, penyulang, section, atau petugas" aria-label="Cari titik, penyulang, section, atau petugas" /></label>
+          <label class="f-search"><span data-icon="search"></span><input id="q" type="search" placeholder="Cari section, lokasi, penyulang, atau petugas" aria-label="Cari section, lokasi, penyulang, atau petugas" /></label>
           <div class="chips" id="unitChips" role="group" aria-label="Saring ULP"></div>
           <div class="selects">
             <select id="fTeam" aria-label="Saring regu"></select>
@@ -111,9 +111,9 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="config.js?v=1"></script>
-  <script src="data.js?v=1"></script>
-  <script src="core.js?v=1"></script>
-  <script src="app.js?v=1"></script>
+  <script src="data.js?v=7"></script>
+  <script src="core.js?v=2"></script>
+  <script src="app.js?v=2"></script>
   <script src="tim.js?v=6"></script>
 </body>
 </html>

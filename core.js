@@ -55,7 +55,7 @@
   function onePair(t) {
     t = String(t).trim(); if (!t) return null;
     if (/^https?:/i.test(t)) { try { t = decodeURIComponent(t); } catch (e) { } }
-    let m = t.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) || t.match(/[?&](?:q|query|ll|destination)=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/) || t.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+    let m = t.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) || t.match(/[?&](?:q|query|ll|destination)=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/) || t.match(/\/(?:place|search|dir)\/+(-?\d+(?:\.\d+)?),[\s+]*(-?\d+(?:\.\d+)?)/) || t.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
     if (!m && !/^https?:/i.test(t)) {
       m = t.match(/^\(?\s*(-?\d+(?:\.\d+)?)\s*(?:°?\s*N)?\s*[,\s]\s*(-?\d+(?:\.\d+)?)\s*(?:°?\s*E)?\s*\)?$/i);
       if (!m) { const c = t.match(/^(-?\d+),(\d+)\s*[,;\s]\s*(-?\d+),(\d+)$/); if (c) m = [0, `${c[1]}.${c[2]}`, `${c[3]}.${c[4]}`]; } // koma desimal
@@ -93,10 +93,12 @@
     const person = p => ({ name: str(p && p.name).trim(), role: str(p && p.role).trim(), phone: str(p && p.phone).trim() });
     const units = arr(d.units).map((u, i) => ex({ id: cid(u.id, 'u'), code: str(u.code).toUpperCase().slice(0, 6), name: str(u.name), kind: u.kind === 'bantuan' ? 'bantuan' : 'ulp', color: /^#[0-9a-f]{6}$/i.test(u.color) ? u.color : PALETTE[i % PALETTE.length], coordinator: { name: str(u.coordinator && u.coordinator.name), phone: str(u.coordinator && u.coordinator.phone) } }, u));
     const uids = new Set(units.map(u => u.id));
-    const teams = arr(d.teams).filter(t => uids.has(t.unitId)).map(t => ex({ id: cid(t.id, 't'), unitId: t.unitId, name: str(t.name), duty: str(t.duty), helps: t.helps === 'all' || uids.has(t.helps) ? t.helps : '', members: arr(t.members).map(person) }, t));
+    // unitId kosong = regu campuran: asal unit dicatat pada tiap anggota.
+    const member = m => ({ ...person(m), ...(m && uids.has(m.unitId) ? { unitId: m.unitId } : {}) });
+    const teams = arr(d.teams).filter(t => !t.unitId || uids.has(t.unitId)).map(t => ex({ id: cid(t.id, 't'), unitId: t.unitId || '', name: str(t.name), duty: str(t.duty), vehicle: str(t.vehicle), helps: t.helps === 'all' || uids.has(t.helps) ? t.helps : '', members: arr(t.members).map(member) }, t));
     const tids = new Set(teams.map(t => t.id));
     const points = arr(d.points).map(p => ex({
-      id: cid(p.id, 'p'), code: str(p.code), name: str(p.name), unitId: uids.has(p.unitId) ? p.unitId : (units[0] || {}).id || '', teamId: tids.has(p.teamId) ? p.teamId : '',
+      id: cid(p.id, 'p'), code: str(p.code), name: str(p.name), unitId: uids.has(p.unitId) ? p.unitId : '', teamId: tids.has(p.teamId) ? p.teamId : '',
       type: TYPES[p.type] ? p.type : 'titik', feeder: str(p.feeder), section: str(p.section),
       coords: arr(p.coords).filter(c => Array.isArray(c) && c.length === 2 && c.every(Number.isFinite)),
       priority: !!p.priority, tasks: arr(p.tasks).map(str).filter(Boolean), note: str(p.note)
@@ -113,6 +115,11 @@
   const isEx = n => /^contoh /i.test(n);
   const isSample = d => [d.teams, d.points, d.agenda, d.prep].some(l => l.some(x => x.ex)) || d.points.some(p => isEx(p.name)) || d.teams.some(t => t.members.some(m => isEx(m.name))) || d.units.some(u => isEx(u.coordinator.name));
 
+  const isMixed = d => d.teams.some(t => !t.unitId);
+  /* Unit yang terlibat pada satu titik: ULP pelaksananya, atau unit asal anggota regu campurannya. */
+  const pointUnits = (d, p) => { const t = d.teams.find(x => x.id === p.teamId); return t && !t.unitId ? [...new Set(t.members.map(m => m.unitId).filter(Boolean))] : p.unitId ? [p.unitId] : []; };
+  const feederColor = (d, f) => PALETTE[Math.max(0, [...new Set(d.points.map(p => p.feeder))].indexOf(f)) % PALETTE.length];
+
   /* Semua peserta + titik yang menjadi tanggung jawabnya */
   function buildPeople(d) {
     const out = [], U = new Map(d.units.map(u => [u.id, u]));
@@ -120,9 +127,10 @@
     d.leaders.forEach(l => add(`l|${norm(l.name)}`, l.name, l.role, null, null, l.phone, () => true));
     d.units.forEach(u => {
       const teams = d.teams.filter(t => t.unitId === u.id);
-      add(`k|${u.id}|${norm(u.coordinator.name)}`, u.coordinator.name, `Koordinator ${u.name}`, u, null, u.coordinator.phone, p => p.unitId === u.id || teams.some(t => covers(t, p)));
+      add(`k|${u.id}|${norm(u.coordinator.name)}`, u.coordinator.name, `Koordinator ${u.name}`, u, null, u.coordinator.phone, p => pointUnits(d, p).includes(u.id) || teams.some(t => covers(t, p)));
       teams.forEach(t => t.members.forEach(m => add(`t|${t.id}|${norm(m.name)}`, m.name, m.role || 'Anggota', U.get(u.id), t, m.phone, p => covers(t, p))));
     });
+    d.teams.filter(t => !t.unitId).forEach(t => t.members.forEach(m => add(`t|${t.id}|${norm(m.name)}`, m.name, m.role, U.get(m.unitId) || null, t, m.phone, p => covers(t, p))));
     return out;
   }
   /* Regu mengerjakan titik jika ditunjuk, jika titik belum dibagi ke regu mana pun di ULP-nya, atau jika regu itu membantu ULP tersebut. */
@@ -259,5 +267,5 @@
     return m;
   }
 
-  window.Asiik = { TZ, $, esc, norm, uid, store, icon, hydrateIcons, STATUS, TYPES, PALETTE, fmtDate, fmtClock, hm, parseCoords, coordText, inNias, mapsUrl, distance, fmtDist, normalize, isSample, isEx, buildPeople, covers, isHelping, normPhone, validPhone, waUrl, toast, copyText, cleanDb, createSync, dbFetch, dbAdminWrite, firebaseRules, makeMap };
+  window.Asiik = { TZ, $, esc, norm, uid, store, icon, hydrateIcons, STATUS, TYPES, PALETTE, fmtDate, fmtClock, hm, parseCoords, coordText, inNias, mapsUrl, distance, fmtDist, normalize, isMixed, pointUnits, feederColor, isSample, isEx, buildPeople, covers, isHelping, normPhone, validPhone, waUrl, toast, copyText, cleanDb, createSync, dbFetch, dbAdminWrite, firebaseRules, makeMap };
 })();

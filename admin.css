@@ -39,6 +39,7 @@ main>section>*+*{margin-top:18px}
 .unit{border-top:8px solid var(--c);margin-bottom:22px}
 .unit-h{display:grid;grid-template-columns:48px minmax(160px,1.400fr) 90px 1.200fr 1fr auto;gap:10px;align-items:end}
 .regus{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px}
+.member.mix{grid-template-columns:1fr 1fr 40px}.member.mix .x{grid-area:1/3}.member.mix select{width:100%;min-width:0}.member.mix input:first-child{grid-column:1}
 .regu{padding:14px;background:var(--sky);border-radius:8px;display:grid;gap:9px;align-content:start}
 .member{display:grid;grid-template-columns:1.400fr 1fr 1fr 40px;gap:6px}.member input,.regu input,.regu select{min-height:40px!important}.member .x{height:40px}
 

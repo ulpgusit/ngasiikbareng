@@ -150,6 +150,12 @@ select{min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radi
 .team li button{flex:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:10px 0;border:0;background:none;text-align:left}
 .team li button:hover span{text-decoration:underline;text-underline-offset:3px}.team li small{color:var(--muted);font-size:15px}
 
+.unit .from{display:flex;align-items:center;gap:7px}.unit .from::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.unit.mixed .team{padding-top:0}.unit .unit-co+.unit-co{margin-top:8px}
+.team-sec{margin-top:12px}.team-sec button{display:grid;grid-template-columns:88px 1fr;gap:10px;width:100%;padding:7px 0;border:0;background:none;text-align:left;font-size:16px;min-height:40px}
+.team-sec b{font-weight:700}.team-sec button:hover span{text-decoration:underline;text-underline-offset:3px}
+.board.no-map{grid-template-columns:1fr}.no-map .map-col{display:none}.no-map .points{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}.no-map .point{padding-bottom:14px}
+
 /* Info */
 .info{background:var(--sky)}
 .info-grid{display:grid;grid-template-columns:1.300fr 1fr;gap:48px}

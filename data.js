@@ -1,483 +1,785 @@
-/* Data kegiatan. Perbarui lewat admin.html. Dipakai bila Firebase belum bisa dihubungi. */
+/* Data kegiatan. Perbarui lewat admin.html. */
 window.ASIIK_DATA = {
- "version": 1,
- "updated": 1797918895612,
- "event": {
-  "title": "Inspeksi Asiik Gabungan",
-  "organizer": "UP3 Nias",
-  "host": "ULP Gunungsitoli",
-  "date": "2026-12-23",
-  "start": "08:00",
-  "end": "16:00",
-  "muster": "Halaman Kantor ULP Gunungsitoli",
-  "musterCoord": "1.2895625, 97.6168125",
-  "notes": "Sebelum tiba di titik kumpul, peserta harus sudah siap: Kelengkapan APD, perlengkapan pendukung, sudah login aplikasi, powerbank, dan lain-lain. Peserta diwajibkan sudah hadir dan melaporkan kehadiran pukul 06:30 WIB untuk koordinasi.\n"
- },
- "leaders": [
-  {
-   "name": "Bravel Henri A Sigalingging",
-   "role": "Manager UP3 Nias",
-   "phone": ""
-  },
-  {
-   "name": "Lamris Rajagukguk",
-   "role": "Pengkoordinir utama",
-   "phone": ""
-  },
-  {
-   "name": "Suib Arie Nugroho",
-   "role": "Manager ULP Gunungsitoli",
-   "phone": ""
-  },
-  {
-   "name": "Rio Kurniawan",
-   "role": "Team Leader Teknik ULP Gunungsitoli",
-   "phone": ""
-  }
- ],
- "agenda": [
-  {
-   "time": "07:30",
-   "text": "Mulai kegiatan: apel, arahan K3, dan pembagian titik"
-  },
-  {
-   "time": "08:00",
-   "text": "Regu menuju titik dan mulai inspeksi"
-  },
-  {
-   "time": "12:00",
-   "text": "Istirahat",
-   "ex": true
-  },
-  {
-   "time": "13:00",
-   "text": "Lanjut inspeksi",
-   "ex": true
-  },
-  {
-   "time": "15:30",
-   "text": "Rekap temuan bersama koordinator",
-   "ex": true
-  },
-  {
-   "time": "16:00",
-   "text": "Selesai",
-   "ex": true
-  }
- ],
- "prep": [
-  {
-   "text": "APD lengkap: helm, rompi, sarung tangan, sepatu",
-   "ex": true
-  },
-  {
-   "text": "HP terisi penuh, aplikasi Asiik sudah masuk akun, GPS aktif",
-   "ex": true
-  },
-  {
-   "text": "Power bank dan paket data",
-   "ex": true
-  }
- ],
- "units": [
-  {
-   "id": "gst",
-   "code": "GST",
-   "name": "ULP Gunungsitoli",
-   "kind": "ulp",
-   "color": "#0b7285",
-   "coordinator": {
-    "name": "Friaman Gea",
-    "phone": "082166487248"
-   }
-  },
-  {
-   "id": "tld",
-   "code": "TLD",
-   "name": "ULP Teluk Dalam",
-   "kind": "ulp",
-   "color": "#c2410c",
-   "coordinator": {
-    "name": "Contoh Koordinator TLD",
-    "phone": ""
-   }
-  },
-  {
-   "id": "nbr",
-   "code": "NBR",
-   "name": "ULP Nias Barat",
-   "kind": "ulp",
-   "color": "#6741d9",
-   "coordinator": {
-    "name": "Contoh Koordinator NBR",
-    "phone": ""
-   }
-  },
-  {
-   "id": "btu",
-   "code": "UP3",
-   "name": "Tim Jarkon UP3 Nias",
-   "kind": "bantuan",
-   "color": "#495057",
-   "coordinator": {
-    "name": "Yudhi I. Harefa",
-    "phone": "085296166266"
-   }
-  }
- ],
- "teams": [
-  {
-   "id": "gst1",
-   "unitId": "gst",
-   "name": "Tim Inspeksi 1",
-   "duty": "Inspeksi JTM",
-   "helps": "",
-   "members": [
-    {
-     "name": "Contoh Petugas A1",
-     "role": "Ketua regu",
-     "phone": ""
-    },
-    {
-     "name": "Contoh Petugas A2",
-     "role": "Input Asiik",
-     "phone": ""
-    }
-   ]
-  },
-  {
-   "id": "gst2",
-   "unitId": "gst",
-   "name": "Tim Inspeksi 2",
-   "duty": "Inspeksi JTM",
-   "helps": "",
-   "members": [
-    {
-     "name": "Contoh Petugas A4",
-     "role": "Ketua regu",
-     "phone": ""
-    },
-    {
-     "name": "Contoh Petugas A5",
-     "role": "Input Asiik",
-     "phone": ""
-    },
-    {
-     "name": "Contoh Petugas A6",
-     "role": "Pengamat jaringan",
-     "phone": ""
-    }
-   ]
-  },
-  {
-   "id": "tld1",
-   "unitId": "tld",
-   "name": "Regu 1",
-   "duty": "",
-   "helps": "",
-   "members": [
-    {
-     "name": "Contoh Petugas B1",
-     "role": "Ketua regu",
-     "phone": ""
-    },
-    {
-     "name": "Contoh Petugas B2",
-     "role": "Input Asiik",
-     "phone": ""
-    },
-    {
-     "name": "Contoh Petugas B3",
-     "role": "Pengamat jaringan",
-     "phone": ""
-    }
-   ],
-   "ex": true
-  },
-  {
-   "id": "tld2",
-   "unitId": "tld",
-   "name": "Regu 2",
-   "duty": "",
-   "helps": "",
-   "members": [
-    {
-     "name": "Contoh Petugas B4",
-     "role": "Ketua regu",
-     "phone": ""
-    },
-    {
-     "name": "Contoh Petugas B5",
-     "role": "Input Asiik",
-     "phone": ""
-    }
-   ],
-   "ex": true
-  },
-  {
-   "id": "nbr1",
-   "unitId": "nbr",
-   "name": "Regu 1",
-   "duty": "",
-   "helps": "",
-   "members": [
-    {
-     "name": "Contoh Petugas C1",
-     "role": "Ketua regu",
-     "phone": ""
-    },
-    {
-     "name": "Contoh Petugas C2",
-     "role": "Input Asiik",
-     "phone": ""
-    },
-    {
-     "name": "Contoh Petugas C3",
-     "role": "Pengamat jaringan",
-     "phone": ""
-    }
-   ],
-   "ex": true
-  },
-  {
-   "id": "btu1",
-   "unitId": "btu",
-   "name": "Tim Jarkon UP3 Nias",
-   "duty": "Dokumentasi, pengawasan K3, dan membantu regu yang terkendala",
-   "helps": "all",
-   "members": [
-    {
-     "name": "Contoh Pembantu D1",
-     "role": "Pengawas K3",
-     "phone": ""
-    },
-    {
-     "name": "Contoh Pembantu D2",
-     "role": "Dokumentasi",
-     "phone": ""
-    }
-   ]
-  }
- ],
- "points": [
-  {
-   "id": "p1",
-   "code": "GST-01",
-   "name": "Contoh titik gardu 1",
-   "unitId": "gst",
-   "teamId": "gst1",
-   "type": "titik",
-   "feeder": "Penyulang Contoh 1",
-   "section": "Section 1",
-   "coords": [
-    [
-     1.292067,
-     97.608259
-    ]
-   ],
-   "priority": true,
-   "tasks": [
-    "Periksa kondisi gardu dan sambungan",
-    "Foto dan catat temuan di aplikasi Asiik"
-   ],
-   "note": ""
-  },
-  {
-   "id": "p2",
-   "code": "GST-02",
-   "name": "Contoh section 2",
-   "unitId": "gst",
-   "teamId": "gst1",
-   "type": "section",
-   "feeder": "Penyulang Contoh 1",
-   "section": "Section 2",
-   "coords": [
-    [
-     1.2835,
-     97.6005
-    ],
-    [
-     1.279,
-     97.597
-    ],
-    [
-     1.2742,
-     97.5952
-    ],
-    [
-     1.2695,
-     97.5915
-    ]
-   ],
-   "priority": false,
-   "tasks": [
-    "Susuri jaringan dari awal sampai akhir section",
-    "Catat pohon yang mendekati jaringan"
-   ],
-   "note": "",
-   "ex": true
-  },
-  {
-   "id": "p3",
-   "code": "GST-03",
-   "name": "Contoh titik gardu 2",
-   "unitId": "gst",
-   "teamId": "gst2",
-   "type": "titik",
-   "feeder": "Penyulang Contoh 2",
-   "section": "Section 1",
-   "coords": [
-    [
-     1.312,
-     97.587
-    ]
-   ],
-   "priority": false,
-   "tasks": [
-    "Periksa kondisi gardu dan sambungan"
-   ],
-   "note": "",
-   "ex": true
-  },
-  {
-   "id": "p4",
-   "code": "TLD-01",
-   "name": "Contoh section 3",
-   "unitId": "tld",
-   "teamId": "tld1",
-   "type": "section",
-   "feeder": "Penyulang Contoh 3",
-   "section": "Section 1",
-   "coords": [
-    [
-     1.262,
-     97.6095
-    ],
-    [
-     1.2555,
-     97.6125
-    ],
-    [
-     1.2485,
-     97.6165
-    ],
-    [
-     1.241,
-     97.621
-    ]
-   ],
-   "priority": false,
-   "tasks": [
-    "Susuri jaringan dari awal sampai akhir section",
-    "Foto isolator yang rusak"
-   ],
-   "note": "",
-   "ex": true
-  },
-  {
-   "id": "p5",
-   "code": "TLD-02",
-   "name": "Contoh titik recloser",
-   "unitId": "tld",
-   "teamId": "tld1",
-   "type": "titik",
-   "feeder": "Penyulang Contoh 3",
-   "section": "Section 2",
-   "coords": [
-    [
-     1.233,
-     97.626
-    ]
-   ],
-   "priority": true,
-   "tasks": [
-    "Periksa recloser dan pentanahan"
-   ],
-   "note": "",
-   "ex": true
-  },
-  {
-   "id": "p6",
-   "code": "TLD-03",
-   "name": "Contoh titik gardu 3",
-   "unitId": "tld",
-   "teamId": "tld2",
-   "type": "titik",
-   "feeder": "Penyulang Contoh 4",
-   "section": "",
-   "coords": [
-    [
-     1.243,
-     97.593
-    ]
-   ],
-   "priority": false,
-   "tasks": [
-    "Periksa kondisi gardu dan sambungan"
-   ],
-   "note": "",
-   "ex": true
-  },
-  {
-   "id": "p7",
-   "code": "NBR-01",
-   "name": "Contoh satu penyulang",
-   "unitId": "nbr",
-   "teamId": "nbr1",
-   "type": "penyulang",
-   "feeder": "Penyulang Contoh 5",
-   "section": "",
-   "coords": [
-    [
-     1.2655,
-     97.581
-    ],
-    [
-     1.2585,
-     97.573
-    ],
-    [
-     1.253,
-     97.564
-    ],
-    [
-     1.249,
-     97.553
-    ],
-    [
-     1.244,
-     97.544
-    ]
-   ],
-   "priority": false,
-   "tasks": [
-    "Inspeksi seluruh jalur penyulang",
-    "Tandai titik rawan pohon di aplikasi Asiik"
-   ],
-   "note": "",
-   "ex": true
-  },
-  {
-   "id": "p8",
-   "code": "NBR-02",
-   "name": "Contoh titik LBS",
-   "unitId": "nbr",
-   "teamId": "nbr1",
-   "type": "titik",
-   "feeder": "Penyulang Contoh 5",
-   "section": "Section 2",
-   "coords": [
-    [
-     1.277,
-     97.565
-    ]
-   ],
-   "priority": false,
-   "tasks": [
-    "Periksa LBS dan foto pelat nama"
-   ],
-   "note": "",
-   "ex": true
-  }
- ]
+    "version":  1,
+    "updated":  1797930437386,
+    "event":  {
+                  "title":  "Inspeksi Asiik Gabungan",
+                  "organizer":  "UP3 Nias",
+                  "host":  "ULP Gunungsitoli",
+                  "date":  "2026-12-23",
+                  "start":  "08:00",
+                  "end":  "16:15",
+                  "muster":  "Halaman Kantor ULP Gunungsitoli",
+                  "musterCoord":  "1.2895625, 97.6168125",
+                  "notes":  "Sebelum tiba di titik kumpul, peserta harus sudah siap: Kelengkapan APD, perlengkapan pendukung, sudah login aplikasi, powerbank, dan lain-lain. Peserta diwajibkan sudah hadir dan melaporkan kehadiran pukul 07:20 WIB untuk koordinasi.\n"
+              },
+    "leaders":  [
+                    {
+                        "name":  "Bravel Henri A Sigalingging",
+                        "role":  "Manager UP3 Nias",
+                        "phone":  ""
+                    },
+                    {
+                        "name":  "Lamris Rajagukguk",
+                        "role":  "Pengkoordinir utama",
+                        "phone":  ""
+                    },
+                    {
+                        "name":  "Suib Arie Nugroho",
+                        "role":  "Manager ULP Gunungsitoli",
+                        "phone":  ""
+                    },
+                    {
+                        "name":  "Rio Kurniawan",
+                        "role":  "Team Leader Teknik ULP Gunungsitoli",
+                        "phone":  ""
+                    }
+                ],
+    "agenda":  [
+                   {
+                       "time":  "07:20",
+                       "text":  "Sarapan bersama di ULP Gunungsitoli, sampai 08.00"
+                   },
+                   {
+                       "time":  "08:00",
+                       "text":  "Briefing Inspeksi Gabungan Asiik di ULP Gunungsitoli, sampai 08.30"
+                   },
+                   {
+                       "time":  "08:30",
+                       "text":  "Pelaksanaan inspeksi Asiik di lokasi masing-masing, sampai 16.00"
+                   },
+                   {
+                       "time":  "12:00",
+                       "text":  "Isoma di lokasi masing-masing, sampai 12.30"
+                   },
+                   {
+                       "time":  "16:00",
+                       "text":  "Penutupan di GH Faekhu, sampai 16.15. Selesai inspeksi langsung kumpul di GH Faekhu."
+                   }
+               ],
+    "prep":  [
+                 {
+                     "text":  "APD lengkap: helm, rompi, sarung tangan, sepatu",
+                     "ex":  true
+                 },
+                 {
+                     "text":  "HP terisi penuh, aplikasi Asiik sudah masuk akun, GPS aktif",
+                     "ex":  true
+                 },
+                 {
+                     "text":  "Power bank dan paket data",
+                     "ex":  true
+                 }
+             ],
+    "units":  [
+                  {
+                      "id":  "gst",
+                      "code":  "GST",
+                      "name":  "ULP Gunungsitoli",
+                      "kind":  "ulp",
+                      "color":  "#0b7285",
+                      "coordinator":  {
+                                          "name":  "Friaman Gea",
+                                          "phone":  "082166487248"
+                                      }
+                  },
+                  {
+                      "id":  "tld",
+                      "code":  "TLD",
+                      "name":  "ULP Teluk Dalam",
+                      "kind":  "ulp",
+                      "color":  "#c2410c",
+                      "coordinator":  {
+                                          "name":  "",
+                                          "phone":  ""
+                                      }
+                  },
+                  {
+                      "id":  "nbr",
+                      "code":  "NBR",
+                      "name":  "ULP Nias Barat",
+                      "kind":  "ulp",
+                      "color":  "#6741d9",
+                      "coordinator":  {
+                                          "name":  "",
+                                          "phone":  ""
+                                      }
+                  },
+                  {
+                      "id":  "btu",
+                      "code":  "UP3",
+                      "name":  "UP3 Nias",
+                      "kind":  "ulp",
+                      "color":  "#495057",
+                      "coordinator":  {
+                                          "name":  "Yudhi I. Harefa",
+                                          "phone":  "085296166266"
+                                      }
+                  }
+              ],
+    "teams":  [
+                  {
+                      "id":  "regu1",
+                      "unitId":  "",
+                      "name":  "Regu 1",
+                      "duty":  "",
+                      "vehicle":  "Roda 2",
+                      "helps":  "",
+                      "members":  [
+                                      {
+                                          "name":  "Rio Kurniawan",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "gst"
+                                      },
+                                      {
+                                          "name":  "Paulus Hondro",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "gst"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "regu2",
+                      "unitId":  "",
+                      "name":  "Regu 2",
+                      "duty":  "",
+                      "vehicle":  "Roda 4",
+                      "helps":  "",
+                      "members":  [
+                                      {
+                                          "name":  "Lamris Rajagukguk",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "btu"
+                                      },
+                                      {
+                                          "name":  "Sahat Tua Situngkir",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "btu"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "regu3",
+                      "unitId":  "",
+                      "name":  "Regu 3",
+                      "duty":  "",
+                      "vehicle":  "Roda 2",
+                      "helps":  "",
+                      "members":  [
+                                      {
+                                          "name":  "Dion Fau",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "tld"
+                                      },
+                                      {
+                                          "name":  "Ofenius",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "tld"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "regu4",
+                      "unitId":  "",
+                      "name":  "Regu 4",
+                      "duty":  "",
+                      "vehicle":  "Roda 2",
+                      "helps":  "",
+                      "members":  [
+                                      {
+                                          "name":  "Yulius Laoli",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "gst"
+                                      },
+                                      {
+                                          "name":  "Otorius Lase",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "gst"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "regu5",
+                      "unitId":  "",
+                      "name":  "Regu 5",
+                      "duty":  "",
+                      "vehicle":  "Roda 4",
+                      "helps":  "",
+                      "members":  [
+                                      {
+                                          "name":  "Ayub Gulo",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "btu"
+                                      },
+                                      {
+                                          "name":  "Yudhi I. Harefa",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "btu"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "regu6",
+                      "unitId":  "",
+                      "name":  "Regu 6",
+                      "duty":  "",
+                      "vehicle":  "Roda 2",
+                      "helps":  "",
+                      "members":  [
+                                      {
+                                          "name":  "Rustam Sarumaha",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "tld"
+                                      },
+                                      {
+                                          "name":  "Saldin Maduwu",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "tld"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "regu7",
+                      "unitId":  "",
+                      "name":  "Regu 7",
+                      "duty":  "",
+                      "vehicle":  "Roda 2",
+                      "helps":  "",
+                      "members":  [
+                                      {
+                                          "name":  "Dedek Siahaan",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "gst"
+                                      },
+                                      {
+                                          "name":  "Fadhil Irza",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "gst"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "regu8",
+                      "unitId":  "",
+                      "name":  "Regu 8",
+                      "duty":  "",
+                      "vehicle":  "Roda 2",
+                      "helps":  "",
+                      "members":  [
+                                      {
+                                          "name":  "Syukur Harefa",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "gst"
+                                      },
+                                      {
+                                          "name":  "Aprilianto Lase",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "gst"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "regu9",
+                      "unitId":  "",
+                      "name":  "Regu 9",
+                      "duty":  "",
+                      "vehicle":  "Roda 2",
+                      "helps":  "",
+                      "members":  [
+                                      {
+                                          "name":  "Elgins Zagoto",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "nbr"
+                                      },
+                                      {
+                                          "name":  "Aloisius Ifan Gulo",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "nbr"
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "regu10",
+                      "unitId":  "",
+                      "name":  "Regu 10",
+                      "duty":  "",
+                      "vehicle":  "Roda 2",
+                      "helps":  "",
+                      "members":  [
+                                      {
+                                          "name":  "Ifati Alcius Zebua",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "nbr"
+                                      },
+                                      {
+                                          "name":  "Alfian Zenius Dakhi",
+                                          "role":  "",
+                                          "phone":  "",
+                                          "unitId":  "nbr"
+                                      }
+                                  ]
+                  }
+              ],
+    "points":  [
+                   {
+                       "id":  "gb03s1",
+                       "code":  "GB03-01",
+                       "name":  "Main Feeder dari GI sampai LBS KM3",
+                       "unitId":  "",
+                       "teamId":  "regu1",
+                       "type":  "section",
+                       "feeder":  "GB.03",
+                       "section":  "Section 1",
+                       "coords":  [
+                                      [
+                                          1.210817,
+                                          97.677055
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gb03s4",
+                       "code":  "GB03-04",
+                       "name":  "Lateral Bawodesolo",
+                       "unitId":  "",
+                       "teamId":  "regu1",
+                       "type":  "section",
+                       "feeder":  "GB.03",
+                       "section":  "Section 4",
+                       "coords":  [
+                                      [
+                                          1.210793,
+                                          97.67701
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gb03s2",
+                       "code":  "GB03-02",
+                       "name":  "Recloser Humene",
+                       "unitId":  "",
+                       "teamId":  "regu2",
+                       "type":  "section",
+                       "feeder":  "GB.03",
+                       "section":  "Section 2",
+                       "coords":  [
+                                      [
+                                          1.198778,
+                                          97.66043
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gb03s10",
+                       "code":  "GB03-10",
+                       "name":  "Lateral Simp. Baru",
+                       "unitId":  "",
+                       "teamId":  "regu2",
+                       "type":  "section",
+                       "feeder":  "GB.03",
+                       "section":  "Section 10",
+                       "coords":  [
+                                      [
+                                          1.199493,
+                                          97.66095
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gb03s11",
+                       "code":  "GB03-11",
+                       "name":  "Lateral Hilileto",
+                       "unitId":  "",
+                       "teamId":  "regu2",
+                       "type":  "section",
+                       "feeder":  "GB.03",
+                       "section":  "Section 11",
+                       "coords":  [
+                                      [
+                                          1.190133,
+                                          97.65412
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gb03s12",
+                       "code":  "GB03-12",
+                       "name":  "Sub Lateral Hiligara",
+                       "unitId":  "",
+                       "teamId":  "regu3",
+                       "type":  "section",
+                       "feeder":  "GB.03",
+                       "section":  "Section 12",
+                       "coords":  [
+                                      [
+                                          1.189842,
+                                          97.642365
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gb03s13",
+                       "code":  "GB03-13",
+                       "name":  "FCO HAR Hiligara",
+                       "unitId":  "",
+                       "teamId":  "regu3",
+                       "type":  "section",
+                       "feeder":  "GB.03",
+                       "section":  "Section 13",
+                       "coords":  [
+                                      [
+                                          1.189832,
+                                          97.64191
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gb03s3",
+                       "code":  "GB03-03",
+                       "name":  "LBS Ehosakhozi",
+                       "unitId":  "",
+                       "teamId":  "regu4",
+                       "type":  "section",
+                       "feeder":  "GB.03",
+                       "section":  "Section 3",
+                       "coords":  [
+                                      [
+                                          1.167217,
+                                          97.62854
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gfk03s1",
+                       "code":  "GFK03-01",
+                       "name":  "Main Feeder dari GH",
+                       "unitId":  "",
+                       "teamId":  "regu5",
+                       "type":  "section",
+                       "feeder":  "GFK.03",
+                       "section":  "Section 1",
+                       "coords":  [
+                                      [
+                                          1.242302,
+                                          97.635381
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  "Section 1 dan Section 5 memakai satu titik lokasi yang sama."
+                   },
+                   {
+                       "id":  "gfk03s5",
+                       "code":  "GFK03-05",
+                       "name":  "LBS Dahana",
+                       "unitId":  "",
+                       "teamId":  "regu5",
+                       "type":  "section",
+                       "feeder":  "GFK.03",
+                       "section":  "Section 5",
+                       "coords":  [
+                                      [
+                                          1.242302,
+                                          97.635381
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  "Section 1 dan Section 5 memakai satu titik lokasi yang sama."
+                   },
+                   {
+                       "id":  "gfk03s2",
+                       "code":  "GFK03-02",
+                       "name":  "LBS Lolomboli",
+                       "unitId":  "",
+                       "teamId":  "regu6",
+                       "type":  "section",
+                       "feeder":  "GFK.03",
+                       "section":  "Section 2",
+                       "coords":  [
+                                      [
+                                          1.235855,
+                                          97.633518
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gfk03s3",
+                       "code":  "GFK03-03",
+                       "name":  "Lateral Mazingo",
+                       "unitId":  "",
+                       "teamId":  "regu6",
+                       "type":  "section",
+                       "feeder":  "GFK.03",
+                       "section":  "Section 3",
+                       "coords":  [
+                                      [
+                                          1.230019,
+                                          97.633004
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gfk03s7",
+                       "code":  "GFK03-07",
+                       "name":  "LBS Tumori",
+                       "unitId":  "",
+                       "teamId":  "regu7",
+                       "type":  "section",
+                       "feeder":  "GFK.03",
+                       "section":  "Section 7",
+                       "coords":  [
+                                      [
+                                          1.263867,
+                                          97.601985
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gfk03s8",
+                       "code":  "GFK03-08",
+                       "name":  "Lateral Trafo GS.62",
+                       "unitId":  "",
+                       "teamId":  "regu7",
+                       "type":  "section",
+                       "feeder":  "GFK.03",
+                       "section":  "Section 8",
+                       "coords":  [
+                                      [
+                                          1.263593,
+                                          97.600773
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gfk03s9",
+                       "code":  "GFK03-09",
+                       "name":  "Main Feeder Rec Alasa",
+                       "unitId":  "",
+                       "teamId":  "regu8",
+                       "type":  "section",
+                       "feeder":  "GFK.03",
+                       "section":  "Section 9",
+                       "coords":  [
+                                      [
+                                          1.268939,
+                                          97.586492
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gfk03s10",
+                       "code":  "GFK03-10",
+                       "name":  "Lateral Onozikho",
+                       "unitId":  "",
+                       "teamId":  "regu9",
+                       "type":  "section",
+                       "feeder":  "GFK.03",
+                       "section":  "Section 10",
+                       "coords":  [
+                                      [
+                                          1.264579,
+                                          97.580705
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gfk03s11",
+                       "code":  "GFK03-11",
+                       "name":  "Lateral Simandraolo",
+                       "unitId":  "",
+                       "teamId":  "regu9",
+                       "type":  "section",
+                       "feeder":  "GFK.03",
+                       "section":  "Section 11",
+                       "coords":  [
+                                      [
+                                          1.268101,
+                                          97.574784
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gfk03s12",
+                       "code":  "GFK03-12",
+                       "name":  "Lateral Dima",
+                       "unitId":  "",
+                       "teamId":  "regu9",
+                       "type":  "section",
+                       "feeder":  "GFK.03",
+                       "section":  "Section 12",
+                       "coords":  [
+                                      [
+                                          1.266248,
+                                          97.570169
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gfk03s13",
+                       "code":  "GFK03-13",
+                       "name":  "Lateral Simp. Tiga",
+                       "unitId":  "",
+                       "teamId":  "regu10",
+                       "type":  "section",
+                       "feeder":  "GFK.03",
+                       "section":  "Section 13",
+                       "coords":  [
+                                      [
+                                          1.261184,
+                                          97.551049
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gfk03s14",
+                       "code":  "GFK03-14",
+                       "name":  "Lateral Sisobahili",
+                       "unitId":  "",
+                       "teamId":  "regu10",
+                       "type":  "section",
+                       "feeder":  "GFK.03",
+                       "section":  "Section 14",
+                       "coords":  [
+                                      [
+                                          1.268401,
+                                          97.549021
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   },
+                   {
+                       "id":  "gfk03s15",
+                       "code":  "GFK03-15",
+                       "name":  "Lateral Simp. Dua",
+                       "unitId":  "",
+                       "teamId":  "regu10",
+                       "type":  "section",
+                       "feeder":  "GFK.03",
+                       "section":  "Section 15",
+                       "coords":  [
+                                      [
+                                          1.272403,
+                                          97.543212
+                                      ]
+                                  ],
+                       "priority":  false,
+                       "tasks":  [
+
+                                 ],
+                       "note":  ""
+                   }
+               ]
 };
