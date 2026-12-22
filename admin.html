@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#102e37" />
+  <title>Admin Inspeksi Asiik</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="admin.css?v=1" />
+</head>
+<body>
+  <section class="gate" id="gate">
+    <form id="pinForm" autocomplete="off">
+      <img src="assets/logo.svg" alt="" width="72" height="72" />
+      <h1>Admin Inspeksi Asiik</h1>
+      <label for="pin">Kode pengaman 6 angka</label>
+      <input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" />
+      <p class="err" id="pinErr" role="alert"></p>
+      <button class="btn dark" type="submit">Masuk</button>
+      <a href="./">Kembali ke halaman depan</a>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <header class="top">
+      <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="36" height="36" /><span><b>Admin Inspeksi Asiik</b><small id="saveText"></small></span></a>
+      <div class="top-act">
+        <button class="btn yellow" id="publish" type="button">Terbitkan</button>
+        <a class="btn ghost" href="index.html?pratinjau=1" target="_blank" rel="noopener">Pratinjau</a>
+        <button class="btn ghost" id="logout" type="button">Keluar</button>
+      </div>
+    </header>
+    <nav class="tabs" id="tabs" role="tablist">
+      <button role="tab" data-tab="event">Kegiatan</button>
+      <button role="tab" data-tab="teams">Tim</button>
+      <button role="tab" data-tab="points">Titik inspeksi</button>
+      <button role="tab" data-tab="excel">Excel</button>
+      <button role="tab" data-tab="status">Status lapangan</button>
+      <button role="tab" data-tab="publish">Terbitkan</button>
+    </nav>
+    <main>
+      <div class="notice warn" id="sampleNote" hidden><span>Masih ada data contoh. Hapus sekaligus sebelum mengisi data sebenarnya.</span><button class="btn" type="button" id="clearSample">Hapus semua data contoh</button></div>
+
+      <section data-panel="event">
+        <h2>Kegiatan</h2>
+        <div class="card form" id="eventForm"></div>
+        <div class="card"><div class="card-h"><h3>Penanggung jawab</h3><button class="btn sm" type="button" data-add="leaders">Tambah</button></div><div class="rows" id="leaders"></div></div>
+        <div class="two">
+          <div class="card"><div class="card-h"><h3>Susunan acara</h3><button class="btn sm" type="button" data-add="agenda">Tambah</button></div><div class="rows" id="agenda"></div></div>
+          <div class="card"><div class="card-h"><h3>Yang perlu dibawa</h3><button class="btn sm" type="button" data-add="prep">Tambah</button></div><div class="rows" id="prep"></div></div>
+        </div>
+      </section>
+
+      <section data-panel="teams" hidden>
+        <div class="head"><div><h2>Tim</h2><p>Untuk mengisi banyak nama sekaligus, salin kolom nama, peran, dan nomor HP dari Excel lalu tempel di kolom nama.</p></div><div class="row"><button class="btn" type="button" data-addunit="ulp">Tambah ULP</button><button class="btn" type="button" data-addunit="bantuan">Tambah tim pembantu</button></div></div>
+        <div id="unitList"></div>
+      </section>
+
+      <section data-panel="points" hidden>
+        <div class="head"><div><h2>Titik inspeksi</h2><p>Pilih titik di daftar, lalu isi rinciannya. Lokasi bisa diklik di peta atau ditempel dari Google Maps.</p></div><button class="btn dark" type="button" id="addPoint">Tambah titik</button></div>
+        <div id="pointChecks"></div>
+        <div class="editor">
+          <div class="card plist"><div class="row"><input type="search" id="pq" placeholder="Cari titik" aria-label="Cari titik" /><select id="pUnit" aria-label="Saring ULP"></select></div><div id="plist"></div></div>
+          <div class="card pedit"><div id="pform"></div><div class="map-tools" id="mapTools"></div><div id="map"></div></div>
+        </div>
+      </section>
+
+      <section data-panel="excel" hidden>
+        <h2>Excel</h2>
+        <div class="two">
+          <div class="card"><h3>1. Unduh</h3><p>Berisi sheet <b>Tim</b> dan <b>Titik</b> dari draf saat ini. Pakai sebagai format isian.</p><button class="btn dark" type="button" id="dlXlsx">Unduh Excel</button></div>
+          <div class="card"><h3>2. Unggah kembali</h3><p>Isi sheet menggantikan daftar tim dan titik di draf. Anda bisa memeriksa hasilnya dulu.</p><label class="btn file">Pilih file .xlsx<input type="file" id="upXlsx" accept=".xlsx" /></label></div>
+        </div>
+        <div id="importBox"></div>
+        <div class="card"><h3>Cara mengisi</h3><ul class="help">
+          <li><b>KOORDINAT</b>: <code>1.2905, 97.6035</code>. Untuk section atau penyulang, tulis beberapa titik dipisah titik koma.</li>
+          <li><b>JENIS</b> titik: Titik koordinat, Section, atau Penyulang.</li>
+          <li><b>TUGAS</b>: pisahkan beberapa tugas dengan titik koma.</li>
+          <li>Koordinator: tulis <b>Koordinator</b> di kolom PERAN dan kosongkan REGU.</li>
+          <li>Tim dari luar ULP: tulis <b>Bantuan</b> di kolom JENIS. Kolom MEMBANTU diisi nama ULP atau <b>Semua</b>.</li></ul></div>
+      </section>
+
+      <section data-panel="status" hidden>
+        <div class="head"><div><h2>Status lapangan</h2><p id="statusSub"></p></div><div class="row"><button class="btn" type="button" id="copyRecap">Salin rekap WhatsApp</button><button class="btn" type="button" id="dlStatus">Unduh Excel</button><button class="btn danger" type="button" id="resetStatus">Kosongkan status</button></div></div>
+        <div class="card scroll" id="statusTable"></div>
+      </section>
+
+      <section data-panel="publish" hidden>
+        <h2>Terbitkan</h2>
+        <div class="notice" id="pubState"></div>
+        <div class="card" id="pubOnline"></div>
+        <div class="card"><h3>Tanpa Firebase</h3><p>Unduh <code>data.js</code>, lalu ganti file dengan nama yang sama di hosting. Status lapangan tidak terlihat bersama dengan cara ini.</p><button class="btn" type="button" id="dlData">Unduh data.js</button></div>
+        <div class="card"><h3>Cadangan</h3><div class="row"><button class="btn" type="button" id="dlJson">Unduh cadangan</button><label class="btn file">Muat cadangan<input type="file" id="upJson" accept=".json" /></label><button class="btn danger" type="button" id="dropDraft">Buang draf</button></div></div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="config.js?v=1"></script>
+  <script src="data.js?v=1"></script>
+  <script src="xlsx.js?v=1"></script>
+  <script src="core.js?v=1"></script>
+  <script src="admin.js?v=1"></script>
+</body>
+</html>

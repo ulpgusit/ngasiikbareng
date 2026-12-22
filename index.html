@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#102e37" />
+  <meta name="description" content="Tim peserta, tugas, dan peta titik Inspeksi Asiik Gabungan UP3 Nias." />
+  <title>Inspeksi Asiik Gabungan UP3 Nias</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body>
+  <a class="skip" href="#titik">Langsung ke daftar titik</a>
+  <div class="banner preview" id="previewBanner" hidden><b>Pratinjau draf.</b> Hanya terlihat di perangkat ini. <a href="./">Keluar pratinjau</a></div>
+  <div class="banner sample" id="sampleBanner" hidden><b>Masih ada data contoh.</b> Nama petugas dan titik bertanda “Contoh” bukan data sebenarnya.</div>
+
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="#atas"><img src="assets/logo.svg" alt="" width="40" height="40" /><span><b id="brandTitle">Inspeksi Asiik</b><small id="brandOrg">UP3 Nias</small></span></a>
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <a href="#tugas" data-nav="tugas">Tugas saya</a>
+        <a href="#titik" data-nav="titik">Peta dan titik</a>
+        <a href="#tim" data-nav="tim">Tim peserta</a>
+        <a href="#info" data-nav="info">Info kegiatan</a>
+      </nav>
+      <button class="sync" id="sync" type="button"><i></i><span id="syncText">Memuat</span></button>
+    </div>
+  </header>
+
+  <main id="atas">
+    <section class="hero">
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <h1 id="heroTitle">Inspeksi Asiik Gabungan</h1>
+          <p class="hero-when"><b id="heroDate"></b><span id="heroTime"></span></p>
+          <p class="hero-state" id="heroState" role="status"></p>
+          <div class="finder">
+            <label for="who">Cari nama Anda untuk melihat titik dan tugas</label>
+            <div class="finder-box"><span data-icon="search"></span><input id="who" type="search" autocomplete="off" placeholder="Ketik nama petugas" role="combobox" aria-expanded="false" aria-controls="whoList" /></div>
+            <div class="finder-list" id="whoList" role="listbox" hidden></div>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true"><img src="assets/teknisi-siap.png" alt="" /></div>
+      </div>
+      <div class="hero-foot"><div class="wrap hero-facts" id="heroFacts"></div></div>
+    </section>
+
+    <section class="section mine" id="tugas"><div class="wrap" id="mine"></div></section>
+
+    <section class="section work" id="titik">
+      <div class="wrap">
+        <div class="head">
+          <div><h2>Peta dan titik inspeksi</h2><p id="workSub"></p></div>
+          <div class="head-actions">
+            <button class="btn" id="copyList" type="button" data-icon="copy">Salin daftar</button>
+            <button class="btn" id="printBtn" type="button" data-icon="print">Cetak</button>
+          </div>
+        </div>
+        <div class="progress" id="progress"></div>
+
+        <div class="filters">
+          <label class="f-search"><span data-icon="search"></span><input id="q" type="search" placeholder="Cari titik, penyulang, section, atau petugas" aria-label="Cari titik, penyulang, section, atau petugas" /></label>
+          <div class="chips" id="unitChips" role="group" aria-label="Saring ULP"></div>
+          <div class="selects">
+            <select id="fTeam" aria-label="Saring regu"></select>
+            <select id="fFeeder" aria-label="Saring penyulang"></select>
+            <select id="fType" aria-label="Saring jenis titik"></select>
+            <select id="fStatus" aria-label="Saring status"></select>
+            <button class="btn" id="nearBtn" type="button" data-icon="gps" aria-pressed="false">Terdekat</button>
+            <button class="link" id="resetBtn" type="button" hidden>Hapus filter</button>
+          </div>
+        </div>
+
+        <div class="board">
+          <div class="map-col"><div id="map" aria-label="Peta titik inspeksi"></div><p class="map-fail" id="mapFail" hidden>Peta tidak dapat dimuat. Daftar titik dan tombol rute tetap bisa dipakai.</p></div>
+          <div class="list-col"><p class="count" id="count" role="status"></p><div class="points" id="points"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tim">
+      <div class="wrap">
+        <div class="head"><div><h2>Tim peserta</h2><p id="teamSub"></p></div></div>
+        <div class="units" id="units"></div>
+      </div>
+    </section>
+
+    <section class="section info" id="info">
+      <div class="wrap info-grid" id="infoGrid"></div>
+    </section>
+  </main>
+
+  <footer><div class="wrap foot-in"><span id="footText"></span><a class="btn" href="admin.html" data-icon="lock">Admin</a></div></footer>
+
+  <nav class="bottom-nav" aria-label="Navigasi cepat">
+    <a href="#tugas" data-nav="tugas" data-icon="user"><span>Tugas saya</span></a>
+    <a href="#titik" data-nav="titik" data-icon="pin"><span>Titik</span></a>
+    <a href="#tim" data-nav="tim" data-icon="users"><span>Tim</span></a>
+    <a href="#info" data-nav="info" data-icon="list"><span>Info</span></a>
+  </nav>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle"><div id="sheetBody"></div></dialog>
+  <div class="print-area" id="printArea"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="config.js?v=1"></script>
+  <script src="data.js?v=1"></script>
+  <script src="core.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>

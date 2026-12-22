@@ -1,0 +1,9 @@
+{
+  "name": "Inspeksi Asiik Gabungan",
+  "short_name": "Inspeksi Asiik",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eaf2f4",
+  "theme_color": "#102e37",
+  "icons": [{ "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

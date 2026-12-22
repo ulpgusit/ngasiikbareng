@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo Inspeksi Asiik">
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#102e37"/>
+  <path d="M32 11c-9.900 0-17.500 7.400-17.500 17C14.500 40.500 32 54 32 54s17.500-13.500 17.500-26c0-9.600-7.600-17-17.500-17Z" fill="#f4c84b"/>
+  <path d="M35.200 16.500 23.500 30.800h7l-2.800 11.200 13-15.600h-7.200l1.700-9.900Z" fill="#102e37"/>
+</svg>
