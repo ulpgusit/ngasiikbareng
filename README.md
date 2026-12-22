@@ -5,6 +5,7 @@ Situs statis (tanpa build). Unggah seluruh isi folder ini ke GitHub Pages atau h
 | File | Isi |
 |---|---|
 | `index.html`, `style.css`, `app.js` | Halaman depan |
+| `tim.js`, `tim.css`, `assets/tim/` | Ilustrasi tim yang posenya berganti. Mode diatur lewat `data-mode` di `index.html`: `tim`, `solo`, atau `diam` |
 | `admin.html`, `admin.css`, `admin.js` | Halaman admin dengan kode pengaman |
 | `core.js` | Fungsi bersama: data, koordinat, sinkronisasi status |
 | `data.js` | Data kegiatan, tim, dan titik (dipakai jika Firebase belum berisi data) |

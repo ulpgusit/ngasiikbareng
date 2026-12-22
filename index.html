@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <link rel="stylesheet" href="style.css?v=1" />
+  <link rel="stylesheet" href="tim.css?v=1" />
 </head>
 <body>
   <a class="skip" href="#titik">Langsung ke daftar titik</a>
@@ -34,7 +35,7 @@
 
   <main id="atas">
     <section class="hero">
-      <div class="wrap hero-in">
+      <div class="wrap hero-in has-crew">
         <div class="hero-copy">
           <h1 id="heroTitle">Inspeksi Asiik Gabungan</h1>
           <p class="hero-when"><b id="heroDate"></b><span id="heroTime"></span></p>
@@ -45,7 +46,7 @@
             <div class="finder-list" id="whoList" role="listbox" hidden></div>
           </div>
         </div>
-        <div class="hero-art" aria-hidden="true"><img src="assets/teknisi-siap.png" alt="" /></div>
+        <div class="crew" data-mode="tim" aria-hidden="true"></div>
       </div>
       <div class="hero-foot"><div class="wrap hero-facts" id="heroFacts"></div></div>
     </section>
@@ -113,5 +114,6 @@
   <script src="data.js?v=1"></script>
   <script src="core.js?v=1"></script>
   <script src="app.js?v=1"></script>
+  <script src="tim.js?v=1"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 /* Supaya halaman tetap terbuka saat sinyal hilang: ambil dari jaringan dulu, pakai salinan bila gagal atau lambat. */
-const CACHE = 'asiik-1';
-const SHELL = ['./', 'index.html', 'style.css?v=1', 'core.js?v=1', 'app.js?v=1', 'config.js?v=1', 'data.js?v=1', 'assets/logo.svg', 'assets/teknisi-siap.png',
+const CACHE = 'asiik-2';
+const SHELL = ['./', 'index.html', 'style.css?v=1', 'core.js?v=1', 'app.js?v=1', 'config.js?v=1', 'data.js?v=1', 'assets/logo.svg', 'tim.css?v=1', 'tim.js?v=1',
+  'assets/tim/yantek-ramah.webp', 'assets/tim/pln-siaga.webp', 'assets/tim/k3-tegas.webp', 'assets/tim/yantek-ramah2.webp', 'assets/tim/yantek-bangga.webp',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(SHELL.map(u => c.add(u))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('asiik-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
